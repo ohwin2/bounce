@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<!--
+  통통 BOUNCE — 데일리 케쥬얼 (2026-12-10)
+  v0.1 — 첫 프로토타입: 좌우 이동으로 공 저글링, 카운트다운 공 터뜨리기, 퍼펙트 콤보 배율, 착지 간격 보장, 디버그 모드·자동 봇
+  v0.9.1 — ChatGPT 4차 QA(BO-090~107) 반영: 피버 시작 때 예고 중인 일반 공 취소, 피버 끝 봇 목표 갱신, 구름 전용 난수, 구름 실제 모양으로 가림 판정, 팝업 쌓기(실제 폭·화면 안·같은 속도), 화면 크기 바뀔 때 끌기 좌표, 흔들림 때 벽 띠, 점수 폭 제한, 바늘 대상 없음 문구, 줄지어 높이 차, C 키 구름 수
+  v0.9 — 구름 다양화·귀여운 얼굴: 크기 3종(작은·보통·큰, 크기마다 속도 다름), 모양 3종, 움직임 3종(곧게·둥실·작은 구름 둘이 줄지어), 눈·볼터치·입이 있는 얼굴(가는 쪽을 봄, 깜빡임, 공을 숨기면 '쉿' 표정)
+  v0.8.3 — 피버 게이지 위치: 양옆 점수판을 같은 폭(150)으로 맞추고, 게이지를 그 사이 가운데에 같은 높이의 상자로
+  v0.8.2 — 화면 비율: 게임판 밖 빈 띠를 하늘·바닥·벽으로 채움(공이 화면 위에서 잘리지 않음), 겹치는 팝업은 위로 쌓음, 게임오버 문구 간격, 타이틀 점선 제거, 디버그 패널 폭
+  v0.8.1 — ChatGPT 3차 QA(BO-069~089) 반영: 보너스 공은 받기 점수 중복 없이 보너스 점수만, 피버가 끝날 때 남은 보너스 공은 점수 없이 사라짐, 일반 공 생성 수·바늘·충격파에서 보너스 공 제외, 피버 시작·끝에 연속 폭발 초기화, 피버 중 연쇄 HUD 숨김, 피버 중 BANK 문구, 게임오버 때 터진 공 정리, 봇 보너스 경로 검사, 구름 크기 가로·세로 맞춤, 보너스 공 금색 그림자, C 키 반복 무시, 디버그 공 수 분리, 기록 키 v8
+  v0.8 — 구름: 40초부터 30~40초마다 구름 한 덩이(폭 320·높이 150)가 화면 중간(y 200~380)을 초당 55px로 가로질러 지나가며 뒤의 공을 가림. 궤적은 그대로, 바닥 그림자는 보임, 아이템은 구름 위에 그림
+  v0.7 — 피버 터뜨리기 잔치: 피버 중엔 받기만 하면 모든 공이 바로 터짐(연속 폭발 배율 없음), 0.4초마다 금색 보너스 공이 바로 떨어짐(최대 6개, 놓쳐도 안 죽음, 개당 20 × 배율 × 2, 콤보·공 수에 안 셈), 피버 중 터짐엔 화면 멈춤 없음, 피버가 끝나면 남은 보너스 공은 한꺼번에 터짐
+  v0.6.2 — ChatGPT 2차 QA(BO-035~068) 반영: 넓은 받침 받는·끝나는 틱 판정, 벽 반사 틱 BANK, PERFECT를 받는 순간 받침 위치로, 아이템 효과 뒤 피버 확정은 틱 끝, 틱 시작 공 수 고정, 피버 충전은 현재 필요량의 35%, 무적 우선, 안전망 구조 공 간격, 아이템 착지를 공 착지 일정에 넣음, 슬로우 남은 시간 반영, 아이템 받기 받침 보간, 벽 반사 물리를 예측과 같게, 벽 옆 PERFECT, 히트박스, 루프 시간·오류 표시·누적 시간, 히트스톱 오차, 테스트 훅 기록 제외, 기록 키 v6, HUD 순서·배지·디버그 패널 위치
+  v0.6.1 — 피버 효과음: 6초 동안 배경 비트(약 166BPM, 킥·하이햇·밝은 아르페지오), 받기는 한 칸씩 올라가는 펜타토닉 + 5도 화음, 터뜨리기는 4음 반짝임, BANK는 3화음, 시작 4음 팡파르·끝 내려가는 3음
+  v0.6 — 아이템 6종(안전망·슬로우·충격파·넓은 받침·바늘·피버 충전: 12초부터 18~26초마다 1개, 초당 200px로 떨어지고 받으면 바로 효과, 놓쳐도 벌칙 없음, 공 착지와 0.3초 이상 떨어진 시각에 떨어짐), 공을 동물 얼굴로(고양이·강아지·토끼·개구리·판다·돼지, 무거운 공 하마, 가벼운 공 파랑새, 숫자는 배지)
+  v0.5 — 가벼운 공(20초부터 15%, r13·중력 0.8배·일반 공과 같은 비행시간이라 덜 뜨고 천천히 내려옴, 가장자리로 받으면 1.4배 세게 옆으로, 벽 맞고 온 걸 가운데로 받으면 BANK -3·BANK 점수 ×2)
+  v0.4.2 — 옆 창(임베드)에서 시작이 안 되던 문제 대비: 화면을 누르면 게임 창에 키보드 포커스, 클릭·터치 끝 보조 시작 입력, 그리기 반복이 멈추면 타이머로 대신 돌림, 오류가 나도 반복이 죽지 않고 화면 아래에 오류 표시
+  v0.4.1 — 피버 연출 강화: 피버 중 점수 팝업 금색·크게·'×2' 표시, 왼쪽 위 점수가 올라가는 애니메이션과 금색·'×2' 배지, 오른쪽 위 실제 배율(콤보 × 피버), 받는 면 전체가 금색(어디로 받아도 PERFECT), 공에 금빛 고리, 발동 때 금빛 폭발, 끝날 때 '피버 보너스 +점수' 결산
+  v0.4 — 리듬 러시를 피버로 교체: PERFECT·BANK·터뜨리기·연속 폭발·무거운 공으로 게이지를 채우면 6초 동안 점수 ×2·어디로 받아도 PERFECT(다음 필요량 +40%), 발동은 한 틱 처리 뒤 확정
+  v0.3 — 무거운 공(30초부터 18%, 크기 1.35배·중력 1.2배, 일반 공과 같은 비행시간이라 더 높이 올라갔다 세게 떨어짐, 가운데로 받으면 숫자 -2, 터짐 ×2), 리듬 러시(45·105·140·180·225초, 이후 45초마다 8초간 착지가 0.65초 박자에 맞춰짐, 박자 받기 +30 · 끝나면 보너스, 그동안 새 공 없음·중력 고정)
+  v0.2.1 — ChatGPT QA(BO-001~034) 반영: 후반 공 수(새 공 간격·진입 속도·착지 예약), 한 틱 판정 순서(받기 먼저·충돌 시각순·폭발 공 수 고정), BANK 마무리·무적 반사, 벽 반사 틱 받기, 받침 보간, 배속·한 프레임 기록 제외, 재시작 입력 초기화, 포인터 추적, 벽 옆 PERFECT, 단계 중력 3초 전환, 생성 위치 재선택, HUD
+  v0.2 — ChatGPT 아이디어 3가지: BANK(가장자리로 받은 공이 벽을 맞고 오면 가운데로 받아 숫자 -2·+150·콤보 +1, 콤보 끊김은 다음 받기까지 보류), 연속 폭발(1.5초 안 ×1.5/×2/×3), 착지 위치 도달 검사(받침 속도로 갈 수 있는 곳에만 착지)
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>[데일리 케쥬얼] 통통 BOUNCE (2026-12-10)</title>
+<meta name="claude:search" content="좌우로만 움직이는 통통이로 떨어지는 동물 얼굴 공(고양이·강아지·토끼·개구리·판다·돼지, 무거운 하마, 날개 달린 파랑새)을 계속 튕겨 올리는 원화면 저글링 아케이드 게임. 공마다 남은 숫자 배지가 있고 0이 되면 터지며, 연달아 터뜨리면 배율이 오른다. 가끔 떨어지는 아이템(안전망·슬로우·충격파·넓은 받침·바늘·피버 충전)을 받으면 도움이 되고, 구름이 지나가며 공을 가리면 바닥 그림자로 읽어야 하며, 게이지를 채우면 FEVER로 점수가 두 배. 밤바다 색 배경에 도형으로 그린 귀여운 캐릭터.">
+<style>
+html,body{margin:0;height:100%;background:#0b2230;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{display:block;position:absolute;left:0;top:0;touch-action:none;outline:none}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<script>
+{
+// ================= CONFIG (모든 튜닝 값) =================
+const CONFIG = {
+  W: 420, H: 740,
+  floorY: 712,
+  paddleY: 640,
+  paddleW: 100, paddleH: 16,
+  playerSpeed: 600,
+  dragSpeed: 1100,
+  ballR: 17,
+  gravity: 900,
+  apexY: 150,
+  goodApexY: 230,
+  apexOffsets: [0, 10, -10, 20, -20, 30, -30, 40, -40, 50, -50, 60, -60, 70, 80, 90, 100, 110, 120, 130, 140, 160, 180], // 착지 간격 확보용 높이 후보(가까운 것 우선, v0.2.1 10px 간격)
+  apexMin: 80, apexMax: 360, lowApexMax: 470, // lowApexMax: 안전한 후보가 없을 때만 쓰는 가장 낮은 꼭대기(v0.6.2)
+  perfectFrac: 0.30,
+  edgeVx: 360,
+  perfectVxKeep: 0.25,
+  wallBounce: 0.92,
+  spawnY: -30,
+  spawnWarn: 0.9,
+  spawnGap: 0,            // v0.2.1: 0.45 → 0 (새 공도 단계 착지 간격만 지킴 — BO 보고: 고정 0.45초 때문에 후반 공 수가 안 늘었음)
+  spawnRetry: 0.1,
+  spawnVy: [0, 40, 80, 120, 160, 200, 240, 280, 320, 360, 400, 440, 480, 520, 560], // 새 공이 들어올 때 처음 아래 속도 후보(빈 착지 자리에 맞춤, v0.2.1)
+  respawnDelay: 1.0,
+  scoreBounce: 10,
+  scorePop: 100,
+  multStep: 0.1, multMax: 4,
+  bankScore: 150, bankMinus: 2,      // BANK: 벽을 맞고 온 가장자리 공을 가운데(PERFECT)로 받으면 숫자 -2, +150 × 배율, 콤보 +1
+  chainWindow: 1.5, chainMult: [1, 1.5, 2, 3], // 연속 폭발: 직전 폭발 후 이 시간 안이면 ×1.5 → ×2 → ×3
+  reachSpeed: 540,        // 착지 도달 검사에 쓰는 받침 속도(키보드 600의 90%)
+  reachSlack: 60,         // 받침 중심이 착지 x에서 이만큼 안에 있으면 받을 수 있음(받는 폭 절반 + 여유)
+  hitstopPop: 0.05, hitstopDeath: 0.6,
+  shakePop: 6, shakeDeath: 14, shakeDecay: 30,
+  restartGuard: 0.45,
+  paddleEdge: 26,         // v0.6.2: 30 → 26(파랑새 r13이 벽에 붙어도 PERFECT 가능, BO-053)
+  _paddleEdgeOld: 30,         // 받침 중심이 벽에서 이만큼까지 갈 수 있음(벽 옆 공도 PERFECT 가능, v0.2.1)
+  gBlend: 3,              // 단계가 바뀔 때 중력이 이 시간(초)에 걸쳐 바뀜(v0.2.1)
+  spawnRepick: 1.5,       // 새 공이 이 시간 넘게 못 들어가면 위치를 다시 고름(v0.2.1)
+  stages: [ // v0.2.1: 공이 실제로 표대로 나오게 되면서 공 수 증가를 늦춤(5개는 마지막 단계만)
+    { t: 0,   balls: 1, g: 1.00, pop: 5, gap: 0.55 },
+    { t: 8,   balls: 2, g: 1.00, pop: 6, gap: 0.55 },
+    { t: 30,  balls: 3, g: 1.00, pop: 6, gap: 0.52 },
+    { t: 60,  balls: 3, g: 1.06, pop: 7, gap: 0.48 },
+    { t: 90,  balls: 3, g: 1.14, pop: 7, gap: 0.44 },
+    { t: 120, balls: 4, g: 1.22, pop: 8, gap: 0.40 },
+    { t: 160, balls: 4, g: 1.32, pop: 8, gap: 0.36 },
+    { t: 200, balls: 4, g: 1.42, pop: 9, gap: 0.33 },
+    { t: 250, balls: 5, g: 1.50, pop: 9, gap: 0.30 },
+  ],
+  lateG: 0.05, lateGap: 0.01, gMax: 2.2, gapMin: 0.22,
+  // 무거운 공 (v0.3)
+  heavyFrom: 30, heavyChance: 0.18, heavyMax: 1, heavyR: 23, heavyG: 1.2, heavyPerfectMinus: 2, heavyPopMult: 2, heavyCol: '#9aa7b4', heavyApexMin: 40, // 무거운 공은 일반 공과 같은 비행시간으로 띄우므로 더 높이 올라감(최소 y 40)
+  // 피버 (v0.4): 게이지를 채우면 feverLen초 동안 점수 ×feverMult, 받침 어디로 받아도 PERFECT
+  // 가벼운 공 (v0.5): 옆으로 튕겨 BANK를 노리는 공
+  lightFrom: 20, lightChance: 0.15, lightMax: 1, lightR: 13, lightG: 0.8, lightEdgeVx: 1.4, lightBankMinus: 3, lightBankMult: 2, lightCol: '#cfeeff',
+  // 아이템 (v0.6): 받으면 바로 효과(버튼 없음), 놓쳐도 벌칙 없음
+  item: { from: 12, gapMin: 18, gapMax: 26, fall: 200, r: 16, clearT: 0.3, maxWait: 3,
+    kinds: [['net', 0.8], ['slow', 1], ['shock', 1], ['wide', 1], ['needle', 1], ['fever', 1]],
+    netTime: 15, slowTime: 4, slowScale: 0.6, wideTime: 8, wideScale: 1.4, feverAdd: 0.35, feverExtend: 2 },
+  // 피버 보너스 공 (v0.7)
+  bonus: { interval: 0.4, max: 6, score: 20, r: 15, vy0: 150, first: 0.25, feverChain: false }, // feverChain: 피버 중 일반 공 터짐에 연속 폭발 배율을 쓸지
+  // 구름 (v0.8): 공을 가리기만 하는 장애물(궤적·착지 계산은 그대로)
+  cloud: { from: 40, gapMin: 30, gapMax: 40, yMin: 200, yMax: 380, alpha: 0.94,
+    // v0.9: 크기 3종 — 작을수록 빠름. weight는 뽑힐 비율
+    kinds: { small: { w: 200, h: 104, speed: 75, weight: 3 }, mid: { w: 290, h: 140, speed: 55, weight: 4 }, big: { w: 360, h: 168, speed: 40, weight: 2 } },
+    bobAmp: 16, bobSpeed: 1.6, // 둥실: 위아래 16px, 주기 약 3.9초
+    pairGap: 250, pairDy: 70, // 줄지어: 작은 구름 2개, 250px 간격, 높이 70px 차이
+    patterns: { straight: 4, bob: 3, pair: 2 } },
+  feverFill: { perfect: 0.03, bank: 0.10, pop: 0.06, chain: 0.04, heavy: 0.04 }, feverLen: 6, feverMult: 2, feverNeedUp: 0.4,
+  ballColors: ['#ff9f43', '#54e0b0', '#ffd23f', '#6fb7ff', '#ff6fae'],
+  botLag: 0.2, botError: 0.12, botItems: true,
+  dt: 1 / 60,
+};
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const params = new URLSearchParams(location.search);
+let rngState = 1;
+function seedRng(s) { rngState = (s >>> 0) || 1; cloudRng = ((s ^ 0x9E3779B9) >>> 0) || 7; }
+let cloudRng = 7; /* 구름(모양·깜빡임·등장) 전용 난수 — 공·아이템 난수에 영향 없음(BO-104) */
+function crnd() { cloudRng = (cloudRng + 0x6D2B79F5) >>> 0; let t = cloudRng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+function rnd() { rngState = (rngState + 0x6D2B79F5) >>> 0; let t = rngState; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fx = Math.random;
+
+let best = 0;
+try { best = parseInt(localStorage.getItem('tongtong_bounce_best_v8') || '0', 10) || 0; } catch (e) { best = 0; }
+function saveBest() { try { localStorage.setItem('tongtong_bounce_best_v8', String(best)); } catch (e) {} }
+
+let actx = null;
+function audioInit() { if (actx) { if (actx.state === 'suspended') actx.resume().catch(() => {}); return; } try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; } }
+let noiseBuf = null;
+function hat(v = 0.03, d = 0.04) { // 하이햇: 짧은 고음 노이즈(v0.6.1)
+  if (!actx) return;
+  try {
+    if (!noiseBuf) { noiseBuf = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.1), actx.sampleRate); const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+    const src = actx.createBufferSource(), hp = actx.createBiquadFilter(), g = actx.createGain(), t = actx.currentTime;
+    src.buffer = noiseBuf; hp.type = 'highpass'; hp.frequency.value = 7000;
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    src.connect(hp); hp.connect(g); g.connect(actx.destination); src.start(t); src.stop(t + d + 0.02);
+  } catch (e) {}
+}
+const FEVER_SCALE = [523, 587, 659, 784, 880, 1046, 1175, 1319, 1568, 1760]; // C 펜타토닉 두 옥타브
+function tone(f, d, type = 'sine', v = 0.15, f2, delay = 0) {
+  if (!actx) return;
+  try {
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+  } catch (e) {}
+}
+
+const S = { TITLE: 0, PLAY: 1, DYING: 2, OVER: 3 };
+let G = null;
+const debug = { on: params.get('debug') === '1', invincible: false, bot: params.get('bot') === '1', speed: 1, paused: false, step: false, fixedSeed: params.has('seed') ? (parseInt(params.get('seed'), 10) >>> 0) : null, cheated: false };
+let state = S.TITLE, overTimer = 0;
+const input = { left: false, right: false, pointer: false, px: 0, id: null };
+
+function newGame() {
+  input.left = input.right = false; input.pointer = false; input.id = null;
+  debug.paused = false; debug.step = false; acc = 0;
+  const seed = debug.fixedSeed !== null ? debug.fixedSeed : ((Math.random() * 1e9) >>> 0);
+  seedRng(seed);
+  G = {
+    seed, time: 0, score: 0, combo: 0, maxCombo: 0, stage: 0, pops: 0,
+    banks: 0, chainN: 0, lastPopT: -99, maxChain: 0, reachFails: 0,
+    fever: 0, feverG: 0, feverNeed: 1, fevers: 0, heavyPops: 0, heavySeen: false, lightPops: 0, lightBanks: 0, lightSeen: false,
+    item: null, itemNext: CONFIG.item.from, itemWait: 0, net: 0, slow: 0, wide: 0, itemsGot: 0, itemsMissed: 0, netSaves: 0, itemSeen: {}, rings: [],
+    dispScore: 0, scoreBump: 0, feverPts: 0, feverPtsAll: 0, feverScoreAll: 0, bonusT: 0, bonusPops: 0, bonusMiss: 0, clouds: [], cloudNext: CONFIG.cloud.from, cloudCount: 0, cloudSeen: false, feverStep: 0, feverBeatT: 0, feverNote: 0,
+    px: CONFIG.W / 2, pvx: 0,
+    balls: [], parts: [], texts: [], spawns: [], spawnCooldown: 0.4,
+    hitstop: 0, shake: 0, nextId: 0, cause: '', botT: 0, botX: undefined, lookX: CONFIG.W / 2, squash: 0,
+    cheated: debug.invincible || debug.bot || debug.speed !== 1, pxPrev: CONFIG.W / 2, tickInAir: 0,
+  };
+  state = S.PLAY;
+}
+
+function stageAt(t) { let i = 0; for (let k = 0; k < CONFIG.stages.length; k++) if (t >= CONFIG.stages[k].t) i = k; return i; }
+function lateK() { const last = CONFIG.stages[CONFIG.stages.length - 1]; return Math.max(0, (G.time - last.t) / 30); }
+function grav() {
+  const st = CONFIG.stages[G.stage], pv = CONFIG.stages[Math.max(0, G.stage - 1)];
+  const k = clamp((G.time - st.t) / CONFIG.gBlend, 0, 1);
+  return CONFIG.gravity * Math.min(CONFIG.gMax, pv.g + (st.g - pv.g) * k + lateK() * CONFIG.lateG);
+}
+const padW = () => CONFIG.paddleW * (G && G.wide > 0 ? CONFIG.item.wideScale : 1); // 넓은 받침 아이템(v0.6)
+const timeScale = () => (G && G.slow > 0 ? CONFIG.item.slowScale : 1); // 슬로우 아이템: 공만 느려짐(v0.6)
+function realT(tb) { const ts = timeScale(); if (ts === 1) return tb; const s = G.slow * ts; return tb <= s ? tb / ts : G.slow + (tb - s); } // 공 시간 → 실제 시간(BO-046)
+const chainLive = () => G.time - G.lastPopT < CONFIG.chainWindow; // 연속 폭발 판정 하나로(BO-007)
+function curGap() { return Math.max(CONFIG.gapMin, CONFIG.stages[G.stage].gap - lateK() * CONFIG.lateGap); }
+function mult() { return Math.min(CONFIG.multMax, 1 + G.combo * CONFIG.multStep); }
+const bR = b => b.r || CONFIG.ballR;      // 공마다 반지름(무거운 공은 큼, v0.3)
+const bGm = b => b.gm || 1;               // 공마다 중력 배수
+const landYr = r => CONFIG.paddleY - r;   // 반지름 r인 공을 받는 높이
+const landY = () => landYr(CONFIG.ballR);
+
+function timeToLand(y, vy, g, ly = landY()) {
+  const d = ly - y;
+  const disc = vy * vy + 2 * g * d;
+  if (disc < 0) return Infinity;
+  const t = (-vy + Math.sqrt(disc)) / g;
+  return t > 0 ? t : 0;
+}
+
+// 벽 반사를 포함한 t초 뒤 x 예측
+// t초 동안 벽 반사를 포함해 움직였을 때 [x, vx, 벽에 닿은 횟수] — 물리·예측 공통(BO-037·052)
+function moveX(x, vx, t, r = CONFIG.ballR) {
+  const lo = r, hi = CONFIG.W - r; let n = 0;
+  for (let k = 0; k < 8 && t > 0; k++) {
+    const tw = vx > 0 ? (hi - x) / vx : vx < 0 ? (lo - x) / vx : Infinity;
+    if (t <= tw) return [clamp(x + vx * t, lo, hi), vx, n];
+    x = vx > 0 ? hi : lo; t -= tw; vx = -vx * CONFIG.wallBounce; n++;
+  }
+  return [clamp(x, lo, hi), vx, n];
+}
+function predictX(x, vx, t, r = CONFIG.ballR) {
+  const lo = r, hi = CONFIG.W - r;
+  for (let k = 0; k < 8 && t > 0; k++) {
+    const tw = vx > 0 ? (hi - x) / vx : vx < 0 ? (lo - x) / vx : Infinity;
+    if (t <= tw) return clamp(x + vx * t, lo, hi);
+    x = vx > 0 ? hi : lo; t -= tw; vx = -vx * CONFIG.wallBounce;
+  }
+  return clamp(x, lo, hi);
+}
+// 다른 공들의 (착지 시각, 착지 x)
+// withSpawns: 예고 중인 새 공의 예상 착지도 포함 — 튕김 높이를 고를 때 새 공 자리를 미리 비워 둔다 (v0.2.1)
+const ballLand = (b, g) => timeToLand(b.y, b.vy, g * bGm(b), landYr(bR(b)));
+const spawnLand = (s, vy, g) => timeToLand(CONFIG.spawnY, vy, g * s.gm, landYr(s.r));
+function landings(except, g, withSpawns, withItem = withSpawns) {
+  const out = [];
+  for (const o of G.balls) { if (o === except || o.dead || o.bonus || (o.y > landYr(bR(o)) && o.vy > 0)) continue; const t = ballLand(o, g); out.push({ t, x: predictX(o.x, o.vx, t, bR(o)) }); }
+  if (withItem && G.item) { const tr = (itemLandY() - G.item.y) / CONFIG.item.fall; if (tr > 0) out.push({ t: tr * timeScale(), x: G.item.x }); } // 떨어지는 아이템 자리도 비워 둠(BO-048)
+  if (withSpawns) for (const s of G.spawns) out.push({ t: Math.max(Math.max(0, s.t) + spawnLand(s, CONFIG.spawnVy[CONFIG.spawnVy.length - 1], g), s.landAt - G.time), x: s.x });
+  return out;
+}
+// 착지 (t, x)가 다른 착지들과 시간·거리 모두 여유가 있는가. 반환: 가장 빠듯한 여유(초), 음수면 불가
+function landingSlack(t, x, others, gap) {
+  let worst = Infinity;
+  for (const o of others) {
+    const dt = Math.abs(t - o.t);
+    const need = Math.max(0, Math.abs(x - o.x) - CONFIG.reachSlack) / CONFIG.reachSpeed; // 받침 이동에 필요한 시간
+    worst = Math.min(worst, dt - Math.max(gap, need));
+  }
+  return worst;
+}
+
+function trySpawn(dt) {
+  if (G.slow > 0) return; // 슬로우 중엔 새 공 예약 안 함(착지 예측이 어긋나지 않게)
+  const st = CONFIG.stages[G.stage];
+  const pending = G.spawns.length;
+  if (G.fever > 0) return; /* 피버 중엔 일반 공을 새로 만들지 않음: 금색 공 비가 피버의 주인공(BO-072 정책) */
+  if (G.balls.filter(b => !b.dead && !b.bonus).length + pending >= st.balls) return; /* 보너스 공은 세지 않음(BO-072) */
+  G.spawnCooldown -= dt;
+  if (G.spawnCooldown > 0) return;
+  const x = CONFIG.heavyR + 30 + rnd() * (CONFIG.W - 2 * (CONFIG.heavyR + 30));
+  const heavyNow = G.balls.filter(b => b.heavy).length + G.spawns.filter(q => q.heavy).length;
+  const heavy = G.time >= CONFIG.heavyFrom && heavyNow < CONFIG.heavyMax && rnd() < CONFIG.heavyChance;
+  const lightNow = G.balls.filter(b => b.light).length + G.spawns.filter(q => q.light).length;
+  const light = !heavy && G.time >= CONFIG.lightFrom && lightNow < CONFIG.lightMax && rnd() < CONFIG.lightChance;
+  const sp = { x, t: CONFIG.spawnWarn, wait: 0, heavy, light, r: heavy ? CONFIG.heavyR : light ? CONFIG.lightR : CONFIG.ballR, gm: heavy ? CONFIG.heavyG : light ? CONFIG.lightG : 1 };
+  sp.landAt = G.time + CONFIG.spawnWarn + spawnLand(sp, 0, grav());
+  G.spawns.push(sp);
+  G.spawnCooldown = 0.6;
+}
+
+function updateSpawns(dt) {
+  const g = grav();
+  for (let i = G.spawns.length - 1; i >= 0; i--) {
+    const s = G.spawns[i];
+    s.t -= dt;
+    if (s.t > 0) continue;
+    if (G.slow > 0 || G.fever > 0) { s.t = CONFIG.spawnRetry; continue; } // 슬로우 중엔 예고만 띄워 둠, 피버 중엔 들어오지 않음(BO-090)
+    // 착지 시각 간격 + 받침이 그 사이에 갈 수 있는 거리인지 (v0.2)
+    // 빈 착지 자리를 찾을 때까지, 떨어지는 처음 속도를 바꿔 착지 시각을 조절 (v0.2.1)
+    const others = landings(null, g, false, true), gapN = Math.max(CONFIG.spawnGap, curGap()); // 새 공도 떨어지는 아이템 자리를 피함(BO-048)
+    let vy0 = -1;
+    for (const v of CONFIG.spawnVy) { if (landingSlack(spawnLand(s, v, g), s.x, others, gapN) >= 0) { vy0 = v; break; } }
+    if (vy0 < 0) {
+      s.landAt = G.time + CONFIG.spawnRetry + spawnLand(s, 0, g); // 이번에 못 들어가면 다음 자리 예약
+      s.wait += CONFIG.spawnRetry; s.t = CONFIG.spawnRetry;
+      if (s.wait >= CONFIG.spawnRepick) { s.x = CONFIG.heavyR + 30 + rnd() * (CONFIG.W - 2 * (CONFIG.heavyR + 30)); s.wait = 0; G.repicks = (G.repicks || 0) + 1; }
+      continue; }
+    spawnBall(s.x, vy0, s.heavy ? 'heavy' : s.light ? 'light' : null);
+    G.spawns.splice(i, 1);
+  }
+}
+
+function spawnBall(x, vy0 = 0, kind = null) {
+  const heavy = kind === 'heavy' || kind === true, light = kind === 'light';
+  const st = CONFIG.stages[G.stage];
+  const b = { id: G.nextId++, x, y: CONFIG.spawnY, vx: 0, vy: vy0, left: st.pop, col: CONFIG.ballColors[G.nextId % CONFIG.ballColors.length], spin: 0, flash: 0 };
+  b.animal = NORMAL_ANIMALS[b.id % NORMAL_ANIMALS.length]; b.col = ANIMALS[b.animal].col;
+  if (heavy) { b.heavy = true; b.r = CONFIG.heavyR; b.gm = CONFIG.heavyG; b.animal = 'hippo'; b.col = ANIMALS.hippo.col; }
+  if (light) { b.light = true; b.r = CONFIG.lightR; b.gm = CONFIG.lightG; b.animal = 'bird'; b.col = ANIMALS.bird.col; }
+  G.balls.push(b);
+  if (heavy) {
+    tone(180, 0.25, 'sawtooth', 0.06, 120);
+    if (!G.heavySeen) { G.heavySeen = true; floatText(CONFIG.W / 2, 270, '무거운 하마! 가운데로 받으면 -2', '#dfe7ee', 18); }
+  } else if (light) {
+    tone(880, 0.14, 'sine', 0.06, 1320);
+    if (!G.lightSeen) { G.lightSeen = true; floatText(CONFIG.W / 2, 300, '가벼운 파랑새! 옆으로 튕겨 BANK 하면 -3', '#cfeeff', 18); }
+  } else tone(520, 0.12, 'triangle', 0.08, 780);
+}
+
+function burst(x, y, col, n, sp) {
+  for (let i = 0; i < n; i++) {
+    const a = fx() * Math.PI * 2, v = sp * (0.4 + fx() * 0.8);
+    G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.5 + fx() * 0.4, max: 0.9, col, r: 2 + fx() * 3 });
+  }
+}
+function floatText(x, y, s, col, size = 20, life = 0.9, big = false) {
+  /* v0.9.1(BO-099~102): 실제 글자 폭으로 화면 안 x를 먼저 정하고, 겹치면 위로(위가 모자라면 아래로) 자리를 찾음. 모든 팝업은 같은 속도로 올라감 */
+  const fs = big ? size * 1.35 : size;
+  let w = s.length * fs * 0.6; try { ctx.font = (big ? 900 : 800) + ' ' + fs + 'px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif'; const mw = ctx.measureText(s).width; if (mw > 0) w = mw; } catch (er) {}
+  w = Math.min(w, CONFIG.W - 24); x = clamp(x, w / 2 + 6, CONFIG.W - w / 2 - 6);
+  const hits = yy => G.texts.find(t => t.life > 0.15 && Math.abs(t.x - x) < (t.w + w) / 2 && Math.abs(t.y - yy) < (t.fs + fs) * 0.55);
+  const TOP = 104, BOT = CONFIG.paddleY - 20;
+  let yy = clamp(y, TOP, BOT);
+  for (let k = 0; k < 12; k++) { const o = hits(yy); if (!o) break; yy = o.y - (o.fs + fs) * 0.58; if (yy < TOP) { yy = clamp(y, TOP, BOT); for (let j = 0; j < 12; j++) { const o2 = hits(yy); if (!o2) break; yy = o2.y + (o2.fs + fs) * 0.58; } break; } }
+  G.texts.push({ x, y: clamp(yy, TOP, BOT), s, col, size, life, max: life, big, w, fs });
+}
+// 점수 얻기: 피버 중이면 '피버로 더 번 점수'(배율 ×2에서 늘어난 절반)를 따로 셈(v0.4.1)
+function gain(p) { G.score += p; G.scoreBump = 1; if (G.fever > 0) { G.feverScoreAll += p; const extra = p - Math.round(p / CONFIG.feverMult); G.feverPts += extra; G.feverPtsAll += extra; } }
+
+// 다음 착지가 다른 공과 시간·거리 모두 여유 있도록 꼭대기 높이를 고른다 (b.vx는 이미 정해진 상태)
+function launchSpeed(b, perfect, g) {
+  const base = perfect ? CONFIG.apexY : CONFIG.goodApexY;
+  const others = landings(b, g, true);
+  const gap = curGap();
+  const gb = g * bGm(b), ly = landYr(bR(b));
+  let bestV = 0, bestSlack = -Infinity;
+  // 후보는 '일반 공 기준 비행시간'으로 고른다: 중력이 다른 공(무거운 공)도 같은 주기로 돌아 착지 간격이 밀리지 않게(v0.3)
+  const topY = b.heavy ? CONFIG.heavyApexMin : CONFIG.apexMin;
+  for (const d of CONFIG.apexOffsets) {
+    const apex = clamp(base + d, CONFIG.apexMin, CONFIG.apexMax);
+    const tl = 2 * Math.sqrt(2 * (landY() - apex) / g);
+    if (gb * tl * tl / 8 > ly - topY) continue; // 화면 위로 넘어가면 제외
+    const v = gb * tl / 2;
+    const sl = landingSlack(tl, predictX(b.x, b.vx, tl, bR(b)), others, gap);
+    if (sl >= 0) return v;
+    if (sl > bestSlack) { bestSlack = sl; bestV = v; }
+  }
+  // 모두 안 되면 더 낮게 띄우는 후보(꼭대기 y 360~470)까지 찾음 — 안전망 구조·밀집 상황(BO-045·051)
+  for (let apex = CONFIG.apexMax + 10; apex <= CONFIG.lowApexMax; apex += 10) {
+    const tl = 2 * Math.sqrt(2 * (landY() - apex) / g);
+    if (gb * tl * tl / 8 > ly - topY) continue;
+    const v = gb * tl / 2;
+    const sl = landingSlack(tl, predictX(b.x, b.vx, tl, bR(b)), others, gap);
+    if (sl >= 0) { G.lowLaunches = (G.lowLaunches || 0) + 1; return v; }
+    if (sl > bestSlack) { bestSlack = sl; bestV = v; }
+  }
+  G.reachFails++;
+  return bestV || Math.sqrt(2 * gb * (ly - topY)); // 후보가 모두 화면 밖이면 가장 높이
+}
+
+function hitBall(b, padX = G.px) {
+  const half = padW() / 2;
+  const r = bR(b);
+  if (b.bonus) { b.y = landYr(r); G.squash = 1; b.left = 0; popBall(b); return; } /* 보너스 공: 받기 점수 없이 보너스 점수만, lastHit 기록도 안 바꿈(BO-069·079) */
+  const off = clamp((b.x - padX) / (half + r * 0.5), -1, 1); // 받는 순간 받침 위치 기준(BO-038)
+  const perfect = G.fever > 0 || Math.abs(off) <= CONFIG.perfectFrac; // 피버 중엔 어디로 받아도 PERFECT(v0.4)
+  const g = grav();
+  // BANK: 지난번에 가장자리로 받아 벽을 맞고 돌아온 공 (v0.2)
+  const bank = b.edge && b.wallHit && perfect;   // 벽 맞고 온 공을 가운데로 받아야 BANK
+  if (b.edge && !bank) G.combo = 0; // BANK 실패(벽까지 못 갔거나 가운데로 못 받음)면 그때 콤보 끊김
+  b.y = landYr(r);
+  const minus = (bank ? (b.light ? CONFIG.lightBankMinus : CONFIG.bankMinus) : 1) + (b.heavy && perfect ? CONFIG.heavyPerfectMinus - 1 : 0); // 무거운 공을 가운데로 받으면 -2 (BANK와 겹치면 -3)
+  b.left = G.fever > 0 || b.bonus ? 0 : Math.max(0, b.left - minus); b.flash = 0.15; b.spin += off * 6; // 피버 중엔 받으면 바로 터짐(v0.7)
+  if (perfect) b.vx = b.vx * CONFIG.perfectVxKeep + off * 40;
+  else b.vx = off * CONFIG.edgeVx * (b.light ? CONFIG.lightEdgeVx : 1); // 가벼운 공은 옆으로 더 멀리
+  if (b.left > 0) { b.edge = !perfect; b.wallHit = false; b.vy = -launchSpeed(b, perfect, g); } // 터질 공은 다음 궤적을 계산하지 않음(BO-006)
+  else { b.edge = b.wallHit = false; b.vy = 0; if (!perfect) G.combo = 0; } // 가장자리로 터뜨리면 BANK 기회가 없으니 바로 콤보 끊김(BO-001)
+  G.lastHitT = G.time; G.lastHitX = b.x;
+  G.squash = 1;
+  if (!b.bonus) G.combo += (perfect ? 1 : 0) + (bank ? 1 : 0); // 보너스 공은 콤보를 올리지 않음(v0.7)
+  G.maxCombo = Math.max(G.maxCombo, G.combo);
+  const m = mult();
+  const fm = G.fever > 0 ? CONFIG.feverMult : 1;
+  const pts = Math.round(CONFIG.scoreBounce * m * fm);
+  gain(pts);
+  if (perfect) addFever(CONFIG.feverFill.perfect + (b.heavy ? CONFIG.feverFill.heavy : 0));
+  if (bank) addFever(CONFIG.feverFill.bank);
+  if (b.heavy && perfect && !bank) floatText(b.x + 30, b.y - 64, '쿵! -' + minus, '#dfe7ee', 15); // BANK와 겹치면 BANK 문구에 합친 숫자를 표시
+  if (bank) {
+    const bp = Math.round(CONFIG.bankScore * m * fm * (b.light ? CONFIG.lightBankMult : 1));
+    gain(bp); G.banks++; if (b.light) G.lightBanks++;
+    burst(b.x, b.y + r, '#7ff3ff', 14, 240);
+    floatText(b.x, b.y - 48, (b.heavy ? '쿵 ' : '') + (G.fever > 0 ? 'BANK POP!' : 'BANK! -' + minus) + ' +' + bp + (fm > 1 ? ' ×2' : ''), fm > 1 ? '#ffd23f' : '#7ff3ff', fm > 1 ? 22 : 18, 0.9, fm > 1);
+    if (fm > 1) { tone(784, 0.16, 'square', 0.05); tone(988, 0.16, 'square', 0.04); tone(1175, 0.22, 'triangle', 0.05); } // 피버: 3화음
+    else { tone(660, 0.07, 'square', 0.06); tone(990, 0.12, 'triangle', 0.06); }
+  }
+  if (perfect) {
+    burst(b.x, b.y + r, fm > 1 ? '#ffd23f' : '#fff6d6', (b.heavy ? 16 : 8) + (fm > 1 ? 8 : 0), fm > 1 ? 220 : 160);
+    if (b.heavy) { G.shake = Math.max(G.shake, 4); tone(140, 0.12, 'square', 0.07); }
+    if (fm > 1) floatText(b.x, b.y - 26, '+' + pts + ' ×2', '#ffd23f', 20, 0.9, true); // 피버: 얻은 점수를 금색으로 크게
+    else floatText(b.x, b.y - 26, 'PERFECT ×' + m.toFixed(1), '#ffe08a', 16);
+    if (fm > 1) { const f = FEVER_SCALE[G.feverNote % FEVER_SCALE.length]; G.feverNote++; tone(f, 0.12, 'square', 0.05); tone(f * 1.5, 0.12, 'triangle', 0.035); } // 피버: 받을 때마다 한 칸씩 올라가는 음계 + 5도
+    else tone(440 + Math.min(G.combo, 30) * 22, 0.09, 'square', 0.06);
+  } else {
+    burst(b.x, b.y + r, '#9fd8e8', 4, 110);
+    floatText(b.x, b.y - 26, '+' + pts, '#cfe9f2', 14);
+    tone(300, 0.08, 'triangle', 0.08);
+  }
+  if (b.left <= 0) popBall(b);
+}
+
+function popBall(b) {
+  if (b.bonus) { // 보너스 공(v0.7): 작은 고정 점수, 연속 폭발·화면 멈춤·게이지 없음
+    const pts = Math.round(CONFIG.bonus.score * mult() * CONFIG.feverMult);
+    gain(pts); G.bonusPops++;
+    burst(b.x, b.y, '#ffd23f', 16, 280); burst(b.x, b.y, '#ffffff', 6, 180);
+    floatText(b.x, b.y - 30, '+' + pts, '#ffd23f', 18, 0.7, true);
+    tone(1319 + (G.bonusPops % 5) * 110, 0.08, 'square', 0.04); tone(2093, 0.1, 'triangle', 0.025, null, 0.04);
+    b.dead = true; return;
+  }
+  const inAir = Math.max(1, G.tickInAir); // 이 틱이 시작될 때의 공 수(같은 틱 동시 폭발도 같은 기준, BO-004)
+  // 연속 폭발 (v0.2)
+  G.chainN = chainLive() ? G.chainN + 1 : 1;
+  G.lastPopT = G.time; if (G.fever <= 0) G.maxChain = Math.max(G.maxChain, G.chainN); /* 피버 중 연속은 기록에서 뺌(BO-092) */
+  const cm = G.fever > 0 && !CONFIG.bonus.feverChain ? 1 : CONFIG.chainMult[Math.min(G.chainN, CONFIG.chainMult.length) - 1]; // 피버 중엔 받자마자 터지므로 연속 배율 없음(v0.7)
+  const hm = b.heavy ? CONFIG.heavyPopMult : 1; if (b.heavy) G.heavyPops++; if (b.light) G.lightPops++;
+  const fm = G.fever > 0 ? CONFIG.feverMult : 1;
+  const pts = Math.round(CONFIG.scorePop * inAir * mult() * cm * hm * fm);
+  gain(pts); G.pops++;
+  addFever(CONFIG.feverFill.pop + CONFIG.feverFill.chain * (Math.min(G.chainN, CONFIG.chainMult.length) - 1));
+  burst(b.x, b.y, b.col, 26 + (Math.min(G.chainN, 4) - 1) * 10, 320);
+  burst(b.x, b.y, '#ffffff', 10, 200);
+  floatText(b.x, b.y - 40, (G.chainN > 1 ? G.chainN + '연속 ×' + cm + ' ' : 'POP ') + '+' + pts + (fm > 1 ? ' ×2' : ''), G.chainN > 1 || fm > 1 ? '#ffd23f' : b.col, (G.chainN > 1 ? 26 : 24) + (fm > 1 ? 6 : 0), fm > 1 ? 1.1 : 0.9, fm > 1);
+  if (fm > 1) burst(b.x, b.y, '#ffd23f', 18, 360);
+  if (G.chainN > 1) tone(1046 + G.chainN * 110, 0.22, 'square', 0.05);
+  if (fm > 1) G.shake = Math.max(G.shake, 3); else { G.hitstop = CONFIG.hitstopPop; G.shake = CONFIG.shakePop; } // 피버 중엔 화면 멈춤 없음(v0.7)
+  if (fm > 1) { [1046, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.12, 'square', 0.045, null, i * 0.045)); tone(523, 0.25, 'sine', 0.1, 1046); } // 피버: 4음 반짝임
+  else { tone(880, 0.18, 'sine', 0.12, 1320); tone(660, 0.2, 'triangle', 0.06, 990); }
+  b.dead = true;
+  G.spawnCooldown = Math.max(G.spawnCooldown, CONFIG.respawnDelay);
+}
+
+function die(b) {
+  G.cause = '공 놓침(' + (CONFIG.stages[G.stage].balls) + '개 단계, 남은 튕김 ' + b.left + ')';
+  state = S.DYING; overTimer = CONFIG.hitstopDeath; G.shake = CONFIG.shakeDeath;
+  burst(b.x, CONFIG.floorY, '#ff5a5a', 30, 260);
+  tone(220, 0.5, 'sawtooth', 0.12, 70);
+  const rec = { 생존시간: +G.time.toFixed(2), 점수: G.score, 죽은원인: G.cause, 시드: G.seed, 최대콤보: G.maxCombo, 직전받기후초: +(G.time - (G.lastHitT || 0)).toFixed(2), 이동거리: Math.round(Math.abs(b.x - (G.lastHitX || G.px))), 놓칠때거리: Math.round(Math.abs(b.x - G.px)), 터뜨림: G.pops, 뱅크: G.banks, 피버추가점수: G.feverPtsAll, 무거운공터뜨림: G.heavyPops, 피버: G.fevers, 구름: G.cloudCount, 피버점수: G.feverScoreAll, 보너스터뜨림: G.bonusPops, 보너스놓침: G.bonusMiss, 아이템: G.itemsGot, 아이템놓침: G.itemsMissed, 안전망구조: G.netSaves, 무거운공: !!b.heavy, 가벼운공: !!b.light, 가벼운공BANK: G.lightBanks, 피버중: G.fever > 0, 최대연속폭발: G.maxChain, 도달실패: G.reachFails, 디버그판: G.cheated };
+  console.log('[통통 BOUNCE] 판 종료', JSON.stringify(rec));
+  if (!G.cheated && G.score > best) { best = G.score; saveBest(); G.newBest = true; }
+  window.__lastRun = rec;
+}
+
+function botTarget() {
+  const g = grav();
+  let tgt = null, tmin = Infinity;
+  for (const b of G.balls) {
+    if (b.dead || b.bonus) continue;
+    if (b.y > landYr(bR(b)) && b.vy > 0) continue;
+    const t = ballLand(b, g);
+    if (t < tmin) { tmin = t; tgt = b; }
+  }
+  { // 보너스 공(v0.7): 다음 일반 공 착지보다 0.35초 이상 먼저 떨어지고 갈 수 있으면 받으러 감
+    let bb = null, bt = Infinity;
+    for (const b of G.balls) { if (!b.bonus || b.dead || (b.y > landYr(bR(b)) && b.vy > 0)) continue; const t = ballLand(b, g); if (t < bt && t < tmin - 0.35) { const x = predictX(b.x, b.vx, t, bR(b)); const nx = tgt ? predictX(tgt.x, tgt.vx, tmin, bR(tgt)) : x; if (Math.abs(x - G.px) - 50 < CONFIG.playerSpeed * Math.max(0, t - CONFIG.botLag) && Math.abs(nx - x) - 50 < CONFIG.playerSpeed * Math.max(0, tmin - t - CONFIG.botLag)) { bt = t; bb = x; } /* 받은 뒤 다음 일반 공까지도 갈 수 있을 때만(BO-081) */ } }
+    if (bb !== null) return bb;
+  }
+  if (G.item && CONFIG.botItems) { // 봇도 아이템을 받으러 감: 다음 공 착지보다 0.35초 이상 먼저 떨어지고 갈 수 있을 때
+    const ti = (itemLandY() - G.item.y) / CONFIG.item.fall;
+    if (ti > 0 && ti < tmin / timeScale() - 0.35 && Math.abs(G.item.x - G.px) - 50 < CONFIG.playerSpeed * (ti - CONFIG.botLag)) return G.item.x;
+  }
+  if (!tgt) return CONFIG.W / 2;
+  const x = predictX(tgt.x, tgt.vx, tmin, bR(tgt));
+  let aim = 0;
+  if (x < 80) aim = -20; else if (x > CONFIG.W - 80) aim = 20;
+  if (!tgt.botErr) tgt.botErr = { left: tgt.left, e: rnd() < CONFIG.botError ? (rnd() < 0.5 ? -1 : 1) * 38 : 0 };
+  if (tgt.botErr.left !== tgt.left) tgt.botErr = { left: tgt.left, e: rnd() < CONFIG.botError ? (rnd() < 0.5 ? -1 : 1) * 38 : 0 };
+  return x + aim + tgt.botErr.e;
+}
+
+// ================= 구름 (v0.8) =================
+function pickW(table, R = rnd) { let sum = 0; for (const k in table) sum += (table[k].weight !== undefined ? table[k].weight : table[k]); let r = R() * sum; for (const k in table) { r -= (table[k].weight !== undefined ? table[k].weight : table[k]); if (r < 0) return k; } return Object.keys(table)[0]; }
+function makeCloud(kind, dir, x, y, bob) {
+  const K = CONFIG.cloud.kinds[kind];
+  return { kind, w: K.w, h: K.h, speed: K.speed, x, y, dir, bob, age: crnd() * 6, shape: Math.floor(crnd() * CLOUD_SHAPES.length), seed: crnd() * 10, blinkT: 1 + crnd() * 3, blink: 0 };
+}
+function spawnCloud() { /* v0.9: 크기·모양·움직임을 골라서 생성 */
+  const C = CONFIG.cloud, dir = crnd() < 0.5 ? 1 : -1, pat = pickW(C.patterns, crnd);
+  const y = C.yMin + crnd() * (C.yMax - C.yMin);
+  if (pat === 'pair') {
+    const K = C.kinds.small, x0 = dir > 0 ? -K.w / 2 : CONFIG.W + K.w / 2, up = y - C.pairDy >= C.yMin, down = y + C.pairDy <= C.yMax, y2 = y + ((up && down ? crnd() < 0.5 : up) ? -1 : 1) * C.pairDy; /* 범위 안에 들어가는 쪽으로 70px(BO-106) */
+    G.clouds.push(makeCloud('small', dir, x0, y, false), makeCloud('small', dir, x0 - dir * C.pairGap, y2, false));
+  } else {
+    const kind = pickW(C.kinds, crnd), K = C.kinds[kind];
+    G.clouds.push(makeCloud(kind, dir, dir > 0 ? -K.w / 2 : CONFIG.W + K.w / 2, y, pat === 'bob'));
+  }
+  G.cloudCount++;
+  if (!G.cloudSeen) { G.cloudSeen = true; floatText(CONFIG.W / 2, 470, '구름 뒤 공은 바닥 그림자를 보세요', '#e8f0f5', 16, 2.2); }
+}
+function updateClouds(dt) {
+  const C = CONFIG.cloud;
+  for (const c of G.clouds) {
+    c.x += c.dir * c.speed * dt; c.age += dt;
+    c.blinkT -= dt; if (c.blinkT <= 0) { c.blink = 0.14; c.blinkT = 2 + crnd() * 3; } c.blink = Math.max(0, c.blink - dt);
+  }
+  G.clouds = G.clouds.filter(c => (c.dir > 0 ? c.x < CONFIG.W + c.w : c.x > -c.w)); /* 줄지어 오는 뒤 구름은 화면 밖에서 시작하므로 가는 방향 기준으로만 지움 */
+  if (G.time >= G.cloudNext) { spawnCloud(); G.cloudNext = G.time + C.gapMin + crnd() * (C.gapMax - C.gapMin); }
+}
+// 모양 3종: [x, y, 반지름] — 그릴 때 실제 범위를 재서 설정 크기(w×h)에 딱 맞춤
+const CLOUD_SHAPES = [
+  [[-90, 12, 42], [-48, -14, 50], [4, -26, 58], [58, -8, 50], [96, 16, 38], [-20, 22, 46], [44, 24, 44], [-70, 30, 34], [80, 32, 30]], // 뭉게뭉게
+  [[-70, 8, 46], [-20, -22, 60], [40, -10, 52], [86, 14, 38], [-6, 24, 48], [50, 26, 40], [-96, 26, 30]], // 동글동글 큰 머리
+  [[-100, 16, 34], [-62, -6, 42], [-18, -18, 46], [28, -12, 44], [70, 0, 40], [104, 18, 30], [-40, 26, 38], [10, 28, 40], [60, 28, 34]], // 길쭉한 줄 구름
+];
+const CLOUD_BOX = CLOUD_SHAPES.map(sh => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, r] of sh) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); } return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }; });
+function cloudY(c) { return c.y + (c.bob ? Math.sin(c.age * CONFIG.cloud.bobSpeed) * CONFIG.cloud.bobAmp : 0); }
+function cloudHides(c, b) { /* 구름을 이루는 덩이(타원) 중 하나라도 공 중심을 덮으면 가림(BO-103) */
+  const bx = CLOUD_BOX[c.shape], sx = c.w / bx.w, sy = c.h / bx.h, cy = cloudY(c);
+  for (const [dx, dy, r] of CLOUD_SHAPES[c.shape]) { const ex = (b.x - (c.x + (dx - bx.cx) * sx)) / (r * sx), ey = (b.y - (cy + (dy - bx.cy) * sy)) / (r * sy); if (ex * ex + ey * ey < 1) return true; }
+  return false;
+}
+function drawCloud(c) {
+  const C = CONFIG.cloud, bx = CLOUD_BOX[c.shape], sh = CLOUD_SHAPES[c.shape], sx = c.w / bx.w, sy = c.h / bx.h, cy = cloudY(c), t = performance.now() / 1000;
+  const P = (dx, dy) => [c.x + (dx - bx.cx) * sx, cy + (dy - bx.cy) * sy];
+  ctx.save(); ctx.globalAlpha = C.alpha;
+  ctx.fillStyle = '#a9bccb'; for (const [dx, dy, r] of sh) { const [x, y] = P(dx, dy); oval(x, y + 7 * sy, r * sx + 2, r * sy + 2); } // 아래 그늘 + 테두리 느낌
+  ctx.fillStyle = '#f4f8fb'; for (const [dx, dy, r] of sh) { const [x, y] = P(dx, dy); oval(x + Math.sin(t * 1.3 + dx) * 1.5, y + Math.cos(t * 1.1 + dy) * 1.2, r * sx, r * sy); } // 몽글몽글 살짝 숨쉬기
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; for (const [dx, dy, r] of sh.slice(1, 4)) { const [x, y] = P(dx - r * 0.25, dy - r * 0.35); oval(x, y, r * 0.42 * sx, r * 0.36 * sy); } // 윗면 빛
+  // 얼굴(v0.9): 가는 쪽을 보고, 가끔 깜빡이고, 공을 숨기면 '쉿' 표정
+  const hiding = G.balls.some(b => !b.dead && cloudHides(c, b));
+  const u = Math.min(c.w, c.h * 2) / 290, fx0 = c.x + c.dir * c.w * 0.07, fy = cy + c.h * 0.12;
+  const ex = 22 * u, er = 6.5 * u;
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(255,150,170,0.55)'; oval(fx0 - ex - 14 * u, fy + 12 * u, 11 * u, 6.5 * u); oval(fx0 + ex + 14 * u, fy + 12 * u, 11 * u, 6.5 * u); // 볼터치
+  ctx.strokeStyle = '#4a5a6a'; ctx.fillStyle = '#4a5a6a'; ctx.lineWidth = 3.2 * u; ctx.lineCap = 'round';
+  for (const s2 of [-1, 1]) {
+    const x = fx0 + s2 * ex;
+    if (hiding) { const d = -s2; ctx.beginPath(); ctx.moveTo(x - d * er, fy - er * 0.55); ctx.lineTo(x + d * er * 0.5, fy); ctx.lineTo(x - d * er, fy + er * 0.55); ctx.stroke(); } /* >_< 눈 */
+    else if (c.blink > 0) { ctx.beginPath(); ctx.moveTo(x - er, fy); ctx.lineTo(x + er, fy); ctx.stroke(); }
+    else { oval(x, fy, er, er * 1.15); ctx.fillStyle = '#ffffff'; oval(x - er * 0.3 + c.dir * er * 0.15, fy - er * 0.4, er * 0.38, er * 0.38); ctx.fillStyle = '#4a5a6a'; }
+  }
+  if (hiding) { ctx.fillStyle = '#4a5a6a'; oval(fx0, fy + 14 * u, 5 * u, 6 * u); } // 'o' 입: 숨겨 주는 중
+  else { ctx.beginPath(); ctx.arc(fx0, fy + 8 * u, 7 * u, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); } // 웃는 입
+  ctx.restore();
+}
+
+// ================= 아이템 (v0.6) =================
+const ITEM_INFO = {
+  net:    { name: '안전망',    desc: '공이 바닥에 떨어지면 1번 받아 줌', col: '#7ff3a0' },
+  slow:   { name: '슬로우',    desc: '4초 동안 공이 느려짐',             col: '#8fb8ff' },
+  shock:  { name: '충격파',    desc: '모든 공 숫자 -1',                  col: '#ff9ef0' },
+  wide:   { name: '넓은 받침', desc: '8초 동안 받침이 넓어짐',           col: '#ffb46b' },
+  needle: { name: '바늘',      desc: '숫자가 가장 작은 공을 터뜨림',     col: '#e6e6e6' },
+  fever:  { name: '피버 충전', desc: '피버 게이지 +35% (피버 중엔 시간 +2초, 최대 6초)',                 col: '#ffd23f' },
+};
+const itemLandY = () => CONFIG.paddleY - CONFIG.item.r;
+function pickItemKind() {
+  const K = CONFIG.item.kinds; let tot = 0; for (const k of K) tot += k[1];
+  let v = rnd() * tot; for (const k of K) { v -= k[1]; if (v < 0) return k[0]; } return K[K.length - 1][0];
+}
+function updateItems(dt) {
+  const I = CONFIG.item;
+  G.net = Math.max(0, G.net - dt); G.slow = Math.max(0, G.slow - dt); G.wide = Math.max(0, G.wide - dt);
+  if (!G.item && G.time >= G.itemNext) {
+    // 공 착지와 0.3초 이상 떨어진 시각에 떨어지게: 겹치면 최대 3초까지 기다림
+    const T = (itemLandY() + 20) / I.fall, L = landings(null, grav());
+    const clash = L.some(o => Math.abs(realT(o.t) - T) < I.clearT);
+    if (clash && G.itemWait < I.maxWait) { G.itemWait += dt; return; }
+    G.itemWait = 0;
+    G.item = { kind: pickItemKind(), x: 40 + rnd() * (CONFIG.W - 80), y: -20, spin: 0 };
+    G.itemNext = G.time + I.gapMin + rnd() * (I.gapMax - I.gapMin);
+    tone(700, 0.1, 'triangle', 0.05, 900);
+  }
+  const it = G.item; if (!it) return;
+  const py = it.y; it.y += I.fall * dt; it.spin += dt * 2;
+  const ly = itemLandY();
+  const pfrac = it.y > py ? clamp((ly - py) / (it.y - py), 0, 1) : 1, padXi = G.pxPrev + (G.px - G.pxPrev) * pfrac; // 받는 순간 받침 위치(BO-049)
+  if (py <= ly && it.y >= ly && Math.abs(it.x - padXi) <= padW() / 2 + I.r * 0.6) { G.item = null; applyItem(it); return; }
+  if (it.y - I.r > CONFIG.floorY) { G.item = null; G.itemsMissed++; }
+}
+function applyItem(it) {
+  const I = CONFIG.item, info = ITEM_INFO[it.kind];
+  G.itemsGot++;
+  burst(it.x, itemLandY(), info.col, 24, 260); G.rings.push({ x: it.x, y: itemLandY(), r: 10, life: 0.5, max: 0.5, col: info.col });
+  floatText(CONFIG.W / 2, 330, info.name + '!', info.col, 26, 1.2, true);
+  if (!G.itemSeen[it.kind]) { G.itemSeen[it.kind] = true; floatText(CONFIG.W / 2, 368, info.desc, '#ffffff', 15, 1.6); G.texts[G.texts.length - 1].slow = true; }
+  tone(660, 0.08, 'square', 0.06); tone(990, 0.16, 'triangle', 0.06);
+  if (it.kind === 'net') G.net = I.netTime;
+  else if (it.kind === 'slow') G.slow = I.slowTime;
+  else if (it.kind === 'wide') G.wide = I.wideTime;
+  else if (it.kind === 'fever') { if (G.fever > 0) G.fever = Math.min(CONFIG.feverLen, G.fever + I.feverExtend); else addFever(I.feverAdd * G.feverNeed); } // 현재 필요량의 35%(BO-042), 발동은 틱 끝(BO-039)
+  else if (it.kind === 'shock' || it.kind === 'needle') {
+    let targets;
+    if (it.kind === 'shock') { targets = G.balls.filter(b => !b.dead && !b.bonus); /* 보너스 공 제외(BO-080) */ G.rings.push({ x: G.px, y: CONFIG.paddleY, r: 20, life: 0.6, max: 0.6, col: info.col, big: true }); G.shake = Math.max(G.shake, 6); }
+    else { const g = grav(); targets = G.balls.filter(b => !b.dead && !b.bonus).sort( /* 보너스 공 제외(BO-073) */ (a, c) => a.left - c.left || ballLand(a, g) - ballLand(c, g)).slice(0, 1); }
+    if (it.kind === 'needle' && !targets.length) floatText(CONFIG.W / 2, 400, '터뜨릴 공이 없어요', '#ffffff', 15, 1.2); /* BO-093 */
+    for (const b of targets) {
+      b.left = it.kind === 'needle' ? 0 : b.left - 1; b.flash = 0.15;
+      if (b.left <= 0) { b.left = 0; popBall(b); }
+    }
+  }
+}
+
+// 피버 (v0.4): 게이지는 행동마다 쌓고(addFever), 발동은 이 틱의 받기·폭발을 모두 처리한 뒤(settleFever) — SLIDE SL-018 교훈
+function addFever(v) { if (G.fever > 0) return; G.feverG = Math.min(G.feverNeed, G.feverG + v); }
+function settleFever() {
+  if (G.fever > 0 || G.feverG < G.feverNeed) return;
+  G.fever = CONFIG.feverLen; G.fevers++; G.feverG = 0; G.feverNeed *= 1 + CONFIG.feverNeedUp;
+  floatText(CONFIG.W / 2, 240, 'FEVER! 점수 ×' + CONFIG.feverMult, '#ffd23f', 34, 1.4, true);
+  floatText(CONFIG.W / 2, 280, '받기만 하면 펑! 금색 공을 모아라', '#fff1c0', 18, 1.4, true);
+  G.feverPts = 0; burst(G.px, CONFIG.paddleY, '#ffd23f', 40, 420);
+  G.shake = Math.max(G.shake, 6); G.feverStep = 0; G.feverBeatT = 0.35; G.feverNote = 0; G.bonusT = CONFIG.bonus.first; G.chainN = 0; G.lastPopT = -99; /* 피버 시작에도 연쇄 초기화(BO-074) */ G.spawns.length = 0; /* 예고 중인 일반 공은 취소 — 피버 뒤 새로 예약(BO-090) */
+  [523, 659, 784, 1046].forEach((f, i) => tone(f, i === 3 ? 0.35 : 0.1, 'square', 0.07, null, i * 0.08)); tone(1046, 0.4, 'triangle', 0.05, 2093, 0.24); // 4음 팡파르
+}
+const FEVER_ARP = [523, 659, 784, 1046, 784, 659, 587, 784]; // 피버 배경 아르페지오
+function updateFever(dt) {
+  if (G.fever <= 0) return;
+  G.fever = Math.max(0, G.fever - dt);
+  // 보너스 공(v0.7): 예고 없이 바로 위에서 떨어짐
+  G.bonusT -= dt;
+  if (G.bonusT <= 0 && G.fever > 0.6) {
+    G.bonusT += CONFIG.bonus.interval;
+    if (G.balls.filter(b => b.bonus && !b.dead).length < CONFIG.bonus.max) {
+      const B = CONFIG.bonus, x = B.r + 20 + rnd() * (CONFIG.W - 2 * (B.r + 20));
+      G.balls.push({ id: G.nextId++, x, y: -B.r, vx: (rnd() - 0.5) * 80, vy: B.vy0, left: 1, bonus: true, r: B.r, animal: NORMAL_ANIMALS[G.nextId % NORMAL_ANIMALS.length], col: '#ffd23f', spin: 0, flash: 0 });
+    }
+  }
+  if (G.fever === 0) { /* 피버 끝: 남은 보너스 공은 점수 없이 반짝이며 사라짐(BO-070·071·082), 연속 폭발도 초기화(BO-074) */
+    for (const b of G.balls) if (b.bonus && !b.dead) { b.dead = true; burst(b.x, b.y, '#fff1c0', 8, 140); }
+    G.chainN = 0; G.lastPopT = -99;
+  }
+  // 배경 비트(v0.6.1): 0.18초마다 한 칸 — 4칸마다 킥, 매 칸 하이햇, 아르페지오
+  G.feverBeatT -= dt;
+  if (G.feverBeatT <= 0 && G.fever > 0.1) {
+    G.feverBeatT += 0.18; const k = G.feverStep++;
+    if (k % 4 === 0) tone(110, 0.14, 'sine', 0.16, 45);
+    hat(k % 2 ? 0.02 : 0.035);
+    tone(FEVER_ARP[k % FEVER_ARP.length] / 2, 0.1, 'triangle', 0.035);
+  }
+  if (G.fever === 0) { G.botT = 0; /* 봇이 사라진 금색 공을 계속 쫓지 않게(BO-091) */ floatText(CONFIG.W / 2, 250, '피버 보너스 +' + G.feverPts, '#ffd23f', 28, 1.8, true); floatText(CONFIG.W / 2, 286, '피버 끝', '#ffe7a0', 16, 1.6); [784, 659, 523].forEach((f, i) => tone(f, i === 2 ? 0.3 : 0.1, 'triangle', 0.06, null, i * 0.09)); }
+}
+
+function update(dt) {
+  if (state === S.DYING) {
+    overTimer -= dt; G.shake = Math.max(0, G.shake - CONFIG.shakeDecay * dt);
+    updateFx(dt);
+    if (overTimer <= 0) { state = S.OVER; overTimer = CONFIG.restartGuard; }
+    return;
+  }
+  if (state === S.OVER) { overTimer -= dt; updateFx(dt); return; }
+  if (state !== S.PLAY) return;
+  if (debug.speed !== 1) G.cheated = true; // 배속 판은 기록 제외(BO-019)
+  if (G.hitstop > 1e-6) { G.hitstop -= dt; return; } // 부동소수점 오차로 한 틱 더 멈추지 않게(BO-061)
+
+  G.time += dt;
+  const ns = stageAt(G.time);
+  if (ns !== G.stage) { G.stage = ns; floatText(CONFIG.W / 2, 300, '단계 ' + (ns + 1), '#ffffff', 26); tone(392, 0.25, 'triangle', 0.07, 523); }
+  updateFever(dt);
+
+  let target = null;
+  if (debug.bot) { G.botT -= dt; if (G.botT <= 0 || G.botX === undefined) { G.botX = botTarget(); G.botT = CONFIG.botLag; } target = G.botX; }
+  else if (input.pointer) target = input.px;
+  const half = padW() / 2;
+  G.pxPrev = G.px;
+  if (target !== null) {
+    const sp = debug.bot ? CONFIG.playerSpeed : CONFIG.dragSpeed;
+    const d = target - G.px; const mv = clamp(d, -sp * dt, sp * dt);
+    G.px += mv; G.pvx = mv / dt;
+  } else {
+    const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    G.pvx = dir * CONFIG.playerSpeed; G.px += G.pvx * dt;
+  }
+  G.px = clamp(G.px, CONFIG.paddleEdge, CONFIG.W - CONFIG.paddleEdge);
+
+  G.tickInAir = G.balls.filter(b => !b.dead && !b.bonus).length; // 보너스 공은 세지 않음(v0.7) / 이 틱 시작 공 수(아이템 폭발·받기 폭발 같은 기준, BO-040)
+  trySpawn(dt);
+  updateSpawns(dt);
+  updateItems(dt);
+  updateClouds(dt);
+  const halfNow = padW() / 2; // 아이템 처리 뒤 받침 폭(BO-035·036)
+
+  // v0.2.1: 모든 공을 먼저 움직이고(BO-017), 받기는 충돌 시각순(BO-005), 바닥 판정은 받기를 모두 처리한 뒤
+  const g = grav();
+  const hits = [], falls = [];
+  const bdt = dt * timeScale(); // 슬로우 중엔 공만 느리게(v0.6)
+  for (const b of G.balls) {
+    if (b.dead) continue;
+    const r = bR(b), ly = landYr(r);
+    const py = b.y, x0 = b.x, vx0 = b.vx;
+    b.vy += g * bGm(b) * bdt; b.y += b.vy * bdt;
+    const mv = moveX(b.x, b.vx, bdt, r); b.x = mv[0]; b.vx = mv[1]; const wallN = mv[2]; // 벽 반사도 예측과 같은 방식(BO-052)
+    b.spin *= 0.98; b.flash = Math.max(0, b.flash - dt);
+    // 스윕 충돌: 받는 높이를 지난 순간의 공 x는 이번 틱 시작 위치·속도로 계산(벽 반사 전, BO-013), 받침은 그 순간 위치로 보간(BO-014)
+    if (b.vy > 0 && py <= ly && b.y >= ly) {
+      const t = (ly - py) / (b.y - py);
+      const m2 = moveX(x0, vx0, bdt * t, r), bx = m2[0];
+      const padX = G.pxPrev + (G.px - G.pxPrev) * t;
+      if (Math.abs(bx - padX) <= halfNow + r * 0.6) {
+        b.vx = m2[1]; if (m2[2] > 0 && b.edge && !b.wallHit) b.wallHit = true; // 받기 전에 벽에 닿았으면 반사 속도·BANK 표시 반영(BO-037)
+        hits.push({ b, t, bx, padX }); continue;
+      }
+    }
+    const wall = wallN > 0;
+    if (wall) {
+      if (b.edge && !b.wallHit) { b.wallHit = true; burst(b.x, b.y, '#7ff3ff', 8, 150); tone(520, 0.06, 'triangle', 0.06, 700); }
+      else tone(200, 0.04, 'sine', 0.04);
+    }
+    if (b.y - r > CONFIG.floorY) falls.push(b);
+  }
+  hits.sort((a, c) => a.t - c.t);
+  for (const h of hits) { h.b.x = h.bx; hitBall(h.b, h.padX); }
+  settleFever();
+  for (let i = falls.length - 1; i >= 0; i--) if (falls[i].bonus) { falls[i].dead = true; G.bonusMiss++; falls.splice(i, 1); } // 보너스 공은 놓쳐도 안 죽음(v0.7)
+  if (falls.length && G.net > 0 && !debug.invincible) { // 안전망: 이 틱에 떨어진 공을 모두 받아 올리고 사라짐(v0.6), 무적이면 무적이 먼저(BO-044)
+    for (const b of falls) { const r = bR(b); b.y = landYr(r); b.vx *= 0.5; b.edge = b.wallHit = false; b.vy = -launchSpeed(b, true, g); burst(b.x, CONFIG.floorY, '#7ff3a0', 20, 260); } // 하나씩 착지 간격을 맞춰 띄움(BO-045)
+    G.net = 0; G.netSaves++; falls.length = 0;
+    floatText(CONFIG.W / 2, 400, '안전망이 받았다!', '#7ff3a0', 22, 1.2, true); tone(300, 0.1, 'square', 0.07, 600); G.shake = Math.max(G.shake, 8);
+  }
+  for (const b of falls) {
+    if (debug.invincible) { const r = bR(b); b.y = CONFIG.floorY + r; b.vy = -Math.sqrt(2 * g * bGm(b) * (CONFIG.floorY - CONFIG.apexY)); b.left = Math.max(1, b.left); b.edge = b.wallHit = false; continue; } // 바닥 반사 땐 BANK 기회 없음(BO-003)
+    G.balls = G.balls.filter(o => !o.dead); die(b); return; /* 터진 공 정리 후 게임오버(BO-078) */
+  }
+  G.balls = G.balls.filter(b => !b.dead);
+
+  let tmin = Infinity; for (const b of G.balls) { const t = ballLand(b, g); if (t < tmin) { tmin = t; G.lookX = b.x; } }
+  G.squash = Math.max(0, G.squash - dt * 6);
+  updateFx(dt);
+}
+
+function updateFx(dt) {
+  G.shake = Math.max(0, G.shake - CONFIG.shakeDecay * dt);
+  for (const p of G.parts) { p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
+  G.parts = G.parts.filter(p => p.life > 0);
+  if (G.parts.length > 400) G.parts.splice(0, G.parts.length - 400);
+  for (const t of G.texts) { t.y -= 32 * dt; /* 모든 팝업 같은 속도 — 쌓인 간격 유지(BO-102) */ t.life -= dt; }
+  for (const q of G.rings) { q.r += (q.big ? 700 : 160) * dt; q.life -= dt; } G.rings = G.rings.filter(q => q.life > 0);
+  G.dispScore += (G.score - G.dispScore) * Math.min(1, dt * 12); if (Math.abs(G.score - G.dispScore) < 1) G.dispScore = G.score; // 점수가 굴러 올라가게
+  G.scoreBump = Math.max(0, G.scoreBump - dt * 5);
+  G.texts = G.texts.filter(t => t.life > 0);
+}
+
+let scale = 1, offX = 0, offY = 0, dpr = 1, shakeX = 0;
+const EXT = { x0: 0, y0: 0, x1: 420, y1: 740 }; /* 화면 전체를 게임 좌표로 본 범위(v0.8.2) */
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth, h = window.innerHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  scale = Math.min(w / CONFIG.W, h / CONFIG.H);
+  offX = (w - CONFIG.W * scale) / 2; offY = (h - CONFIG.H * scale) / 2;
+  EXT.x0 = -offX / scale - 20; EXT.y0 = -offY / scale - 20; EXT.x1 = (w - offX) / scale + 20; EXT.y1 = (h - offY) / scale + 20;
+}
+window.addEventListener('resize', () => { resize(); if (input.pointer && input.cx !== undefined) input.px = toWorldX(input.cx); /* 끄는 중 화면 크기가 바뀌면 손가락 위치로 다시 맞춤(BO-094) */ }); resize();
+
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function txt(s, x, y, size, col, align = 'center', weight = 800, maxW = CONFIG.W - 24) { ctx.font = weight + ' ' + size + 'px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif'; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(s, x, y, maxW); } // 화면 폭을 넘으면 줄여서 그림(BO-033)
+
+function drawBg() {
+  const W = CONFIG.W, H = CONFIG.H;
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b2230'); g.addColorStop(1, '#134457');
+  ctx.fillStyle = '#0b2230'; ctx.fillRect(0, EXT.y0, W, -EXT.y0); /* 게임판 위쪽 하늘(v0.8.2) */
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 0.08; ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.moveTo(i * 60, 0); ctx.lineTo(i * 60 + 30, 0); ctx.lineTo(W / 2 + (i - 3.5) * 14, 120); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#0a1c26'; ctx.fillRect(0, CONFIG.floorY, W, Math.max(H, EXT.y1) - CONFIG.floorY); /* 바닥은 화면 끝까지(v0.8.2) */
+  ctx.fillStyle = '#ff6b5a'; ctx.fillRect(0, CONFIG.floorY, W, 3);
+  if (state !== S.TITLE) { ctx.setLineDash([4, 8]); ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.beginPath(); ctx.moveTo(0, CONFIG.apexY); ctx.lineTo(W, CONFIG.apexY); ctx.stroke(); ctx.setLineDash([]); } /* 타이틀에선 점선이 제목을 가로질러 숨김(v0.8.2) */
+}
+
+function drawSides() { /* 게임판 좌우 바깥: 어두운 벽 + 벽 테두리(v0.8.2) */
+  const W = CONFIG.W;
+  ctx.fillStyle = '#06161e'; ctx.fillRect(EXT.x0, EXT.y0, -EXT.x0, EXT.y1 - EXT.y0); ctx.fillRect(W, EXT.y0, EXT.x1 - W, EXT.y1 - EXT.y0);
+  ctx.fillStyle = '#081d27'; ctx.fillRect(EXT.x0, CONFIG.floorY, -EXT.x0, EXT.y1 - CONFIG.floorY); ctx.fillRect(W, CONFIG.floorY, EXT.x1 - W, EXT.y1 - CONFIG.floorY);
+  ctx.fillStyle = 'rgba(127,243,255,0.16)'; ctx.fillRect(-4, EXT.y0, 4, EXT.y1 - EXT.y0); ctx.fillRect(W, EXT.y0, 4, EXT.y1 - EXT.y0);
+}
+
+function drawPlayer() {
+  const x = G ? G.px : CONFIG.W / 2, y = CONFIG.paddleY, w = padW(), sq = G ? G.squash : 0;
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x, CONFIG.floorY - 2, w * 0.45, 6, 0, 0, Math.PI * 2); ctx.fill();
+  const bh = 50 - sq * 6;
+  ctx.fillStyle = '#ff7a5c'; rr(x - w * 0.36, y + 10 + sq * 6, w * 0.72, bh, 18); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'; rr(x - w * 0.3, y + 14 + sq * 6, w * 0.2, bh - 14, 8); ctx.fill();
+  ctx.fillStyle = '#c94a35'; ctx.beginPath(); ctx.ellipse(x - 18, CONFIG.floorY - 6, 12, 6, 0, 0, Math.PI * 2); ctx.ellipse(x + 18, CONFIG.floorY - 6, 12, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffe3c2'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let i = 0; i <= 6; i++) { const px = x - 22 + i * 7.3; ctx.lineTo(px, y + 4 + (i % 2 ? 6 : 0) + sq * 3); } ctx.stroke();
+  const fev = G && G.fever > 0;
+  if (fev) { // 피버: 받는 면 전체가 금색으로 빛남(어디로 받아도 PERFECT)
+    ctx.fillStyle = 'rgba(255,210,63,' + (0.25 + 0.15 * Math.sin(performance.now() / 80)) + ')'; ctx.beginPath(); ctx.ellipse(x, y + 4, w * 0.75, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd23f'; rr(x - w / 2, y - 2 + sq * 4, w, CONFIG.paddleH - 4, 7); ctx.fill();
+  } else {
+    ctx.fillStyle = '#fff1dc'; rr(x - w / 2, y - 2 + sq * 4, w, CONFIG.paddleH - 4, 7); ctx.fill();
+    ctx.fillStyle = '#ffd08a'; rr(x - w / 2 * CONFIG.perfectFrac, y - 2 + sq * 4, w * CONFIG.perfectFrac, CONFIG.paddleH - 4, 4); ctx.fill();
+  }
+  const look = G ? clamp((G.lookX - x) / 120, -1, 1) * 3 : 0;
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + s * 13, y + 32 + sq * 6, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1b2a33'; ctx.beginPath(); ctx.arc(x + s * 13 + look, y + 30 + sq * 6, 4, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// ================= 동물 얼굴 공 (v0.6) =================
+const ANIMALS = {
+  cat:   { col: '#ffae5c', ink: '#5a3418' },
+  dog:   { col: '#d8a878', ink: '#4a2c16' },
+  bunny: { col: '#fbf3f6', ink: '#5a3a44' },
+  frog:  { col: '#7dd36f', ink: '#1f4a1a' },
+  panda: { col: '#ffffff', ink: '#222222' },
+  pig:   { col: '#ffb3c4', ink: '#7a2f44' },
+  hippo: { col: '#9aa7b4', ink: '#2e3844' }, // 무거운 공
+  bird:  { col: '#8fd3ff', ink: '#1c3d5a' }, // 가벼운 공
+};
+const NORMAL_ANIMALS = ['cat', 'dog', 'bunny', 'frog', 'panda', 'pig'];
+function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+function oval(x, y, rx, ry, rot = 0) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); ctx.fill(); }
+function drawFace(kind, r, mood, look, colOver) {
+  const A0 = ANIMALS[kind] || ANIMALS.cat, A = colOver ? { col: colOver, ink: '#6a4400' } : A0, ink = A.ink;
+  // 귀(머리 뒤)
+  ctx.fillStyle = A.col;
+  if (kind === 'cat') { for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.85, -r * 0.35); ctx.lineTo(s * r * 0.75, -r * 1.15); ctx.lineTo(s * r * 0.2, -r * 0.8); ctx.fill(); } ctx.fillStyle = '#ffd9b0'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.72, -r * 0.5); ctx.lineTo(s * r * 0.68, -r * 0.95); ctx.lineTo(s * r * 0.35, -r * 0.75); ctx.fill(); } }
+  else if (kind === 'dog') { ctx.fillStyle = '#8a5a3a'; for (const s of [-1, 1]) oval(s * r * 0.88, -r * 0.15, r * 0.32, r * 0.62, s * 0.35); }
+  else if (kind === 'bunny') { for (const s of [-1, 1]) oval(s * r * 0.38, -r * 1.12, r * 0.24, r * 0.62, s * 0.12); ctx.fillStyle = '#ffb3c7'; for (const s of [-1, 1]) oval(s * r * 0.38, -r * 1.1, r * 0.12, r * 0.45, s * 0.12); }
+  else if (kind === 'frog') { for (const s of [-1, 1]) circ(s * r * 0.45, -r * 0.78, r * 0.36); }
+  else if (kind === 'panda') { ctx.fillStyle = '#222'; for (const s of [-1, 1]) circ(s * r * 0.72, -r * 0.75, r * 0.32); }
+  else if (kind === 'pig') { for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * r * 0.85, -r * 0.4); ctx.lineTo(s * r * 0.9, -r * 1.0); ctx.lineTo(s * r * 0.35, -r * 0.82); ctx.fill(); } }
+  else if (kind === 'hippo') { ctx.fillStyle = '#7d8a97'; for (const s of [-1, 1]) circ(s * r * 0.62, -r * 0.85, r * 0.2); }
+  // 머리
+  ctx.fillStyle = A.col; circ(0, 0, r);
+  if (kind === 'hippo') { ctx.strokeStyle = '#5d6975'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r - 1.5, 0, Math.PI * 2); ctx.stroke(); }
+  if (kind === 'panda') { ctx.fillStyle = '#222'; for (const s of [-1, 1]) oval(s * r * 0.36, -r * 0.05, r * 0.24, r * 0.3, s * -0.5); }
+  // 볼 터치
+  ctx.fillStyle = 'rgba(255,110,140,0.35)'; for (const s of [-1, 1]) oval(s * r * 0.58, r * 0.28, r * 0.18, r * 0.12);
+  // 눈: 받는 순간엔 웃는 눈(^ ^), 숫자 1이면 땀
+  const ey = kind === 'frog' ? -r * 0.78 : -r * 0.08, ex = kind === 'frog' ? r * 0.45 : r * 0.36;
+  if (kind === 'frog') { ctx.fillStyle = '#fff'; for (const s of [-1, 1]) circ(s * ex, ey, r * 0.24); }
+  const eyeCol = kind === 'panda' ? '#fff' : ink;
+  if (mood === 'happy') { ctx.strokeStyle = eyeCol; ctx.lineWidth = Math.max(1.5, r * 0.11); ctx.lineCap = 'round'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * ex, ey + r * 0.06, r * 0.13, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); } }
+  else {
+    ctx.fillStyle = kind === 'panda' ? '#fff' : ink; for (const s of [-1, 1]) circ(s * ex + look, ey, r * (kind === 'frog' ? 0.13 : 0.12));
+    if (kind !== 'panda') { ctx.fillStyle = '#fff'; for (const s of [-1, 1]) circ(s * ex + look - r * 0.04, ey - r * 0.05, r * 0.045); }
+  }
+  // 코·입
+  ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.2, r * 0.08); ctx.lineCap = 'round';
+  if (kind === 'pig' || kind === 'hippo') { ctx.fillStyle = kind === 'pig' ? '#ff8fa8' : '#b9c4ce'; oval(0, r * 0.32, r * (kind === 'hippo' ? 0.55 : 0.3), r * (kind === 'hippo' ? 0.34 : 0.22)); ctx.fillStyle = ink; for (const s of [-1, 1]) oval(s * r * (kind === 'hippo' ? 0.2 : 0.1), r * 0.3, r * 0.06, r * 0.08); }
+  else if (kind === 'bird') { ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.moveTo(-r * 0.2, r * 0.12); ctx.lineTo(r * 0.2, r * 0.12); ctx.lineTo(0, r * 0.42); ctx.fill(); }
+  else if (kind === 'frog') { ctx.beginPath(); ctx.arc(0, r * 0.05, r * 0.5, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke(); }
+  else {
+    oval(0, r * 0.18, r * (kind === 'dog' ? 0.14 : 0.09), r * (kind === 'dog' ? 0.1 : 0.07)); // 코
+    ctx.beginPath(); ctx.arc(-r * 0.1, r * 0.3, r * 0.1, 0, Math.PI); ctx.arc(r * 0.1, r * 0.3, r * 0.1, 0, Math.PI); ctx.stroke(); // ω 입
+    if (kind === 'cat') { ctx.lineWidth = 1; for (const s of [-1, 1]) for (const dy of [-0.02, 0.12]) { ctx.beginPath(); ctx.moveTo(s * r * 0.45, r * (0.2 + dy)); ctx.lineTo(s * r * 0.95, r * (0.12 + dy * 1.6)); ctx.stroke(); } }
+  }
+  if (mood === 'worried') { ctx.fillStyle = '#9fd8ff'; ctx.beginPath(); ctx.moveTo(r * 0.82, -r * 0.6); ctx.quadraticCurveTo(r * 1.0, -r * 0.25, r * 0.82, -r * 0.2); ctx.quadraticCurveTo(r * 0.64, -r * 0.25, r * 0.82, -r * 0.6); ctx.fill(); }
+}
+function drawBall(b) {
+  if (b.dead) return;
+  const r = bR(b);
+  const h = clamp((CONFIG.paddleY - b.y) / 600, 0, 1);
+  ctx.fillStyle = b.bonus ? 'rgba(255,210,63,' + (0.45 - h * 0.25) + ')' : 'rgba(0,0,0,' + (0.35 - h * 0.2) + ')'; /* 보너스 공 그림자는 금색(BO-085) */
+  ctx.beginPath(); ctx.ellipse(b.x, CONFIG.paddleY + 6, r * (1 - h * 0.5), 4, 0, 0, Math.PI * 2); ctx.fill();
+  const kind = b.animal || (b.heavy ? 'hippo' : b.light ? 'bird' : 'cat');
+  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(clamp(b.spin, -0.35, 0.35)); // 얼굴은 살짝만 기울임
+  if (b.light) { // 가벼운 공(파랑새): 양옆 날개
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2;
+    const fl = Math.sin(performance.now() / 70) * 3;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sd * r, -2); ctx.quadraticCurveTo(sd * (r + 9), -8 - fl, sd * (r + 13), -2 - fl); ctx.moveTo(sd * r, 2); ctx.quadraticCurveTo(sd * (r + 7), -2 - fl, sd * (r + 10), 3 - fl); ctx.stroke(); }
+  }
+  const look = G && state === S.PLAY ? clamp((G.px - b.x) / 150, -1, 1) * r * 0.06 : 0; // 눈이 받침 쪽을 봄
+  drawFace(kind, r, b.bonus ? 'happy' : b.flash > 0 ? 'happy' : b.left <= 1 ? 'worried' : 'normal', look, b.bonus ? '#ffd23f' : null);
+  if (b.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (b.flash / 0.15 * 0.5) + ')'; circ(0, 0, r); }
+  ctx.restore();
+  // BANK 표시: 가장자리로 보낸 공은 점선 고리, 벽을 맞으면 하늘색으로 빛나는 고리 (v0.2)
+  if (b.edge) {
+    if (b.wallHit) { ctx.strokeStyle = '#7ff3ff'; ctx.lineWidth = 3; ctx.globalAlpha = 0.7 + 0.3 * Math.sin(performance.now() / 60); ctx.beginPath(); ctx.arc(b.x, b.y, r + 6, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+    else { ctx.setLineDash([4, 5]); ctx.strokeStyle = 'rgba(127,243,255,0.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, r + 5, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  if (G && G.fever > 0 && state === S.PLAY) { ctx.strokeStyle = 'rgba(255,210,63,0.75)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, r + 3, 0, Math.PI * 2); ctx.stroke(); }
+  // 남은 숫자 배지(오른쪽 아래): 1이면 빨강
+  if (b.bonus) { // 보너스 공: 숫자 대신 반짝이는 별 테
+    const t = performance.now() / 120; ctx.strokeStyle = 'rgba(255,240,180,0.9)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) { const a = t + i * Math.PI / 2, x1 = b.x + Math.cos(a) * (r + 6), y1 = b.y + Math.sin(a) * (r + 6); ctx.beginPath(); ctx.moveTo(x1 - 3, y1); ctx.lineTo(x1 + 3, y1); ctx.moveTo(x1, y1 - 3); ctx.lineTo(x1, y1 + 3); ctx.stroke(); }
+    return;
+  }
+  const br = r * 0.55, bx = b.x + r * 0.68, by = b.y + r * 0.62;
+  ctx.fillStyle = b.left <= 1 ? '#e8334a' : '#ffffff'; circ(bx, by, br);
+  ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.stroke();
+  txt(String(b.left), bx, by + 0.5, Math.round(br * 1.45), b.left <= 1 ? '#ffffff' : '#13232c', 'center', 900);
+}
+
+// 아이템 아이콘
+function drawItem(it) {
+  const I = CONFIG.item, info = ITEM_INFO[it.kind], r = I.r;
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(it.x, CONFIG.paddleY + 6, r * 0.8, 3, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save(); ctx.translate(it.x, it.y);
+  ctx.fillStyle = 'rgba(255,255,255,0.25)'; circ(0, 0, r + 5 + Math.sin(it.spin * 4) * 2); // 빛나는 테
+  ctx.fillStyle = '#10232e'; circ(0, 0, r); ctx.strokeStyle = info.col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, r - 1.5, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = info.col; ctx.fillStyle = info.col; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  if (it.kind === 'net') { for (const d of [-5, 0, 5]) { ctx.beginPath(); ctx.moveTo(-8, d); ctx.lineTo(8, d); ctx.moveTo(d, -8); ctx.lineTo(d, 8); ctx.stroke(); } }
+  else if (it.kind === 'slow') { ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.moveTo(0, 0); ctx.lineTo(0, -6); ctx.moveTo(0, 0); ctx.lineTo(4, 2); ctx.stroke(); }
+  else if (it.kind === 'shock') { for (const rr2 of [3, 7]) { ctx.beginPath(); ctx.arc(0, 2, rr2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); } circ(0, 4, 2.5); }
+  else if (it.kind === 'wide') { ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(9, 0); ctx.moveTo(-9, 0); ctx.lineTo(-5, -4); ctx.moveTo(-9, 0); ctx.lineTo(-5, 4); ctx.moveTo(9, 0); ctx.lineTo(5, -4); ctx.moveTo(9, 0); ctx.lineTo(5, 4); ctx.stroke(); }
+  else if (it.kind === 'needle') { ctx.beginPath(); ctx.moveTo(-7, 7); ctx.lineTo(6, -6); ctx.stroke(); ctx.beginPath(); ctx.arc(-5, 5, 2.5, 0, Math.PI * 2); ctx.stroke(); }
+  else if (it.kind === 'fever') { ctx.beginPath(); ctx.moveTo(2, -9); ctx.lineTo(-5, 1); ctx.lineTo(0, 1); ctx.lineTo(-2, 9); ctx.lineTo(5, -1); ctx.lineTo(0, -1); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  txt(info.name, it.x, it.y + r + 11, 11, info.col, 'center', 800);
+}
+
+function render() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#071820'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const sh = G && G.shake > 0 ? G.shake : 0;
+  shakeX = sh ? (fx() - 0.5) * sh : 0; const shakeY = sh ? (fx() - 0.5) * sh : 0;
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (offX + shakeX * scale), dpr * (offY + shakeY * scale));
+  drawSides();
+  ctx.save(); ctx.beginPath(); ctx.rect(0, EXT.y0, CONFIG.W, EXT.y1 - EXT.y0); ctx.clip(); /* 좌우 벽만 자르고 위아래는 화면 끝까지(v0.8.2) */
+  drawBg();
+  const W = CONFIG.W;
+  if (state === S.TITLE) {
+    drawPlayer();
+    const t = performance.now() / 1000;
+    const demo = [{ x: 110, y: 380 + Math.sin(t * 2.2) * 80, left: 5, animal: 'cat', spin: 0, flash: 0, vx: 0, vy: 0 }, { x: 210, y: 380 - Math.sin(t * 2.2 + 1) * 70, left: 3, animal: 'bunny', spin: 0, flash: 0, vx: 0, vy: 0 }, { x: 310, y: 380 - Math.sin(t * 2.2) * 80, left: 1, animal: 'frog', spin: 0, flash: 0, vx: 0, vy: 0 }];
+    demo.forEach(drawBall);
+    txt('통통', W / 2, 120, 56, '#ffffff', 'center', 900);
+    txt('BOUNCE', W / 2, 172, 34, '#ffb48a', 'center', 900);
+    txt('좌우로 움직여 공을 떨어뜨리지 마세요', W / 2, 520, 16, '#d8eef5', 'center', 600);
+    txt('가운데(노란 부분)로 받으면 PERFECT 콤보', W / 2, 546, 14, '#ffe08a', 'center', 600);
+    txt('숫자만큼 튕기면 공이 터져요 · 연달아 터뜨리면 ×3', W / 2, 570, 14, '#bfe0ea', 'center', 600);
+    txt('옆으로 튕겨 벽 맞고 온 공을 가운데로 받으면 BANK -2', W / 2, 594, 14, '#7ff3ff', 'center', 600);
+    txt('PERFECT·BANK·터뜨리기로 게이지를 채우면 FEVER ×2', W / 2, 616, 14, '#ffd23f', 'center', 600);
+    if (Math.floor(t * 2) % 2 === 0) txt('탭 / Space 로 시작', W / 2, 494, 20, '#ffffff');
+    txt('최고 ' + best, W / 2, 230, 18, '#ffd23f', 'center', 700);
+  } else {
+    if (G.slow > 0) { ctx.fillStyle = 'rgba(90,140,255,0.13)'; ctx.fillRect(0, EXT.y0, W, EXT.y1 - EXT.y0); } // 슬로우: 푸른 화면
+    if (G.net > 0 && (G.net > 3 || Math.floor(G.net * 6) % 2 === 0)) { // 안전망: 바닥 그물(끝나기 3초 전부터 깜빡임)
+      ctx.strokeStyle = '#7ff3a0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, CONFIG.floorY - 6); ctx.lineTo(W, CONFIG.floorY - 6); ctx.stroke();
+      ctx.lineWidth = 1; ctx.beginPath(); for (let x = 0; x <= W; x += 14) { ctx.moveTo(x, CONFIG.floorY - 6); ctx.lineTo(x + 7, CONFIG.floorY); ctx.lineTo(x + 14, CONFIG.floorY - 6); } ctx.stroke();
+    }
+    if (G.fever > 0) { // 피버: 금빛 화면
+      ctx.fillStyle = 'rgba(255,200,60,' + (0.08 + 0.05 * Math.sin(performance.now() / 90)) + ')'; ctx.fillRect(0, EXT.y0, W, EXT.y1 - EXT.y0);
+    }
+    for (const s of G.spawns) { const a = 0.4 + 0.4 * Math.sin(s.t * 20); const w = s.heavy ? 15 : s.light ? 8 : 10; ctx.fillStyle = s.heavy ? 'rgba(200,214,226,' + a + ')' : s.light ? 'rgba(160,220,255,' + a + ')' : 'rgba(255,255,255,' + a + ')'; ctx.beginPath(); ctx.moveTo(s.x - w, 8); ctx.lineTo(s.x + w, 8); ctx.lineTo(s.x, 8 + w * 1.4); ctx.fill(); }
+    drawPlayer();
+    G.balls.forEach(drawBall);
+    for (const c of G.clouds) drawCloud(c); // 구름이 공을 가림(바닥 그림자는 이미 그려짐)
+    if (G.item) drawItem(G.item); // 아이템은 구름 위
+    for (const q of G.rings) { ctx.globalAlpha = clamp(q.life / q.max, 0, 1); ctx.strokeStyle = q.col; ctx.lineWidth = q.big ? 5 : 3; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI * 2); ctx.stroke(); } ctx.globalAlpha = 1;
+    { // 피버 게이지(가운데 위) — 공보다 나중에 그려 하마가 가리지 않게(BO-065)
+      const k = G.fever > 0 ? G.fever / CONFIG.feverLen : G.feverG / G.feverNeed;
+      /* v0.8.3: 양옆 점수판(각 폭 150) 사이 가운데에 같은 높이(y 14~76) 상자로 */
+      const gx = W / 2, gw = 84;
+      ctx.fillStyle = G.fever > 0 ? 'rgba(60,44,0,0.55)' : 'rgba(7,24,32,0.45)'; rr(gx - 48, 14, 96, 62, 10); ctx.fill();
+      txt(G.fever > 0 ? 'FEVER ×' + CONFIG.feverMult : '피버', gx, 36, G.fever > 0 ? 16 : 14, G.fever > 0 ? '#ffd23f' : '#ffe7a0', 'center', 900);
+      ctx.fillStyle = 'rgba(255,210,63,0.25)'; rr(gx - gw / 2, 56, gw, 8, 4); ctx.fill();
+      ctx.fillStyle = G.fever > 0 || k >= 0.999 ? '#ffd23f' : '#e8b93a'; if (k > 0.03) { rr(gx - gw / 2, 56, gw * Math.min(1, k), 8, 4); ctx.fill(); }
+    }
+    for (const p of G.parts) { ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.col; ctx.fillRect(p.x - p.r / 2, p.y - p.r / 2, p.r, p.r); }
+    ctx.globalAlpha = 1;
+    for (const t of G.texts) {
+      ctx.globalAlpha = clamp(t.life / 0.5, 0, 1);
+      const sz = t.big ? t.size * (1 + 0.35 * clamp((t.life - t.max + 0.15) / 0.15, 0, 1)) : t.size; // 큰 팝업은 튀어나왔다 줄어듦
+      ctx.font = (t.big ? 900 : 800) + ' ' + sz + 'px system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+      const hw = Math.min(ctx.measureText(t.s).width, CONFIG.W - 24) / 2, tx = clamp(t.x, hw + 6, W - hw - 6); // 벽 옆에서도 글자가 잘리지 않게
+      if (t.big) { ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(40,24,0,0.85)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(t.s, tx, t.y, CONFIG.W - 24); }
+      txt(t.s, tx, t.y, sz, t.col, 'center', t.big ? 900 : 800);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(7,24,32,0.45)'; rr(6, 14, 150, 62, 10); ctx.fill(); rr(CONFIG.W - 156, 14, 150, chainLive() && G.fever <= 0 ? 92 : 62, 10); ctx.fill(); /* 왼쪽 상자와 같은 폭, 피버 중엔 '다음 폭발'이 없으니 짧게(v0.8.3) */ // 공과 겹쳐도 읽히게(BO-032)
+    const fevOn = G.fever > 0;
+    txt(String(Math.round(G.dispScore)), 16, 36, 30 * (1 + 0.18 * G.scoreBump * (fevOn ? 1.6 : 1)), fevOn ? '#ffd23f' : '#ffffff', 'left', 900, 136); /* 점수판 안에서만(BO-097) */ // 점수가 오를 때 튀어 오름, 피버 땐 금색
+    if (fevOn) { ctx.font = '600 13px system-ui,sans-serif'; const bx2 = Math.min(118, 20 + ctx.measureText('최고 ' + best).width + 8); ctx.fillStyle = '#ffd23f'; rr(bx2, 55, 32, 18, 9); ctx.fill(); txt('×2', bx2 + 16, 64, 13, '#3a2800', 'center', 900); } // '최고' 글자 바로 뒤, 상자 안(BO-066)
+    txt('최고 ' + best, 16, 64, 13, '#9cc6d4', 'left', 600);
+    { // 켜져 있는 아이템 효과와 남은 시간(왼쪽 위 상자 아래)
+      let yy = 92; const fx2 = [['net', G.net], ['slow', G.slow], ['wide', G.wide]];
+      for (const [k, v] of fx2) { if (v <= 0) continue; const info = ITEM_INFO[k]; ctx.fillStyle = 'rgba(7,24,32,0.6)'; rr(8, yy - 10, 108, 20, 10); ctx.fill(); ctx.fillStyle = info.col; rr(8, yy - 10, 108 * Math.min(1, v / CONFIG.item[k + 'Time']), 3, 1.5); ctx.fill(); txt(info.name + ' ' + v.toFixed(1), 62, yy + 1, 12, info.col, 'center', 800); yy += 24; }
+    }
+    const m = mult(), em = m * (fevOn ? CONFIG.feverMult : 1); // 실제로 곱해지는 배율(콤보 × 피버)
+    txt('×' + em.toFixed(1), W - 16, 36, fevOn ? 28 : 26, fevOn || m >= 2 ? '#ffd23f' : '#d8eef5', 'right', 900);
+    txt(fevOn ? '콤보 ×' + m.toFixed(1) + ' · 피버 ×' + CONFIG.feverMult : (G.combo > 0 ? G.combo + ' 콤보' : '콤보 없음'), W - 16, 64, 13, fevOn ? '#ffe7a0' : '#9cc6d4', 'right', fevOn ? 800 : 600);
+    const cw = CONFIG.chainWindow - (G.time - G.lastPopT);
+    if (chainLive() && state === S.PLAY && G.fever <= 0) { /* 피버 중엔 연쇄 배율이 없으므로 숨김(BO-075) */
+      const nm = CONFIG.chainMult[Math.min(G.chainN + 1, CONFIG.chainMult.length) - 1];
+      txt('다음 폭발 ×' + nm, W - 16, 86, 14, '#ffd23f', 'right', 800);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(W - 16 - 90 * (cw / CONFIG.chainWindow), 97, 90 * (cw / CONFIG.chainWindow), 3);
+    }
+    if (debug.on) drawDebug();
+    if (state === S.OVER) {
+      ctx.fillStyle = 'rgba(5,18,25,0.78)'; ctx.fillRect(0, EXT.y0, W, EXT.y1 - EXT.y0);
+      txt('떨어졌다!', W / 2, 230, 40, '#ff8a6b', 'center', 900);
+      txt(String(G.score), W / 2, 310, 60, '#ffffff', 'center', 900);
+      txt(G.newBest ? '새 최고 기록!' : '최고 ' + best, W / 2, 365, 20, '#ffd23f', 'center', 700);
+      txt(G.time.toFixed(1) + '초 · 최대 콤보 ' + G.maxCombo + ' · 터뜨림 ' + G.pops, W / 2, 405, 15, '#bfe0ea', 'center', 600);
+      txt('BANK ' + G.banks + ' · 최대 연속 폭발 ' + G.maxChain + ' · 피버 ' + G.fevers + (G.bonusPops ? ' · 금색 공 ' + G.bonusPops : ''), W / 2, 428, 15, '#bfe0ea', 'center', 600);
+      txt('아이템 ' + G.itemsGot + (G.netSaves ? ' · 안전망 구조 ' + G.netSaves : ''), W / 2, 450, 15, '#bfe0ea', 'center', 600);
+      if (G.cheated) txt('디버그 판(기록 저장 안 함)', W / 2, 474, 13, '#ff9a9a', 'center', 600);
+      if (overTimer <= 0) txt('탭 / Space 로 다시', W / 2, G.cheated ? 506 : 492, 22, '#ffffff'); /* 디버그 문구와 안 겹치게(v0.8.2) */
+    }
+    if (debug.paused && state === S.PLAY) txt('일시정지 (P 재개 · . 한 프레임)', W / 2, 360, 16, '#ffffff');
+  }
+  ctx.restore();
+}
+
+let fpsAcc = 0, fpsN = 0, fps = 60;
+function drawDebug() {
+  const st = CONFIG.stages[G.stage];
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(8, 300, CONFIG.W - 16, 188); /* 단축키 줄이 넘치지 않게 폭 넓힘(v0.8.2) */ // 효과 표시와 겹치지 않게 아래로(BO-067)
+  const lines = [
+    'FPS ' + fps.toFixed(0) + ' · 속도 ' + debug.speed + 'x',
+    '공 ' + G.balls.filter(b => !b.dead && !b.bonus).length + '/' + st.balls + ' · 금색 ' + G.balls.filter(b => b.bonus && !b.dead).length + ' · 예고 ' + G.spawns.length + ' · 입자 ' + G.parts.length,
+    '단계 ' + (G.stage + 1) + ' · 중력 ×' + (grav() / CONFIG.gravity).toFixed(2) + ' · 터짐 ' + st.pop,
+    '시간 ' + G.time.toFixed(1) + 's · 시드 ' + G.seed + (debug.fixedSeed !== null ? ' (고정)' : ''),
+    '무적[I] ' + (debug.invincible ? 'ON' : 'off') + ' · 봇[B] ' + (debug.bot ? 'ON' : 'off'),
+    'BANK ' + G.banks + ' · 연속폭발 ' + (chainLive() ? G.chainN : 0) + ' · 도달실패 ' + G.reachFails,
+    '피버 ' + (G.fever > 0 ? '진행 ' + G.fever.toFixed(1) + 's' : Math.round(G.feverG / G.feverNeed * 100) + '% (필요 ' + G.feverNeed.toFixed(2) + ')') + ' · 횟수 ' + G.fevers + ' · 무거운 ' + G.balls.filter(b => b.heavy).length + ' · 가벼운 ' + G.balls.filter(b => b.light).length,
+    '[1-4]속도 [N]다음단계 [M]공 [J]무거운 [L]가벼운 [F]피버 [T]아이템 [C]구름',
+    '[P]정지 [.]한프레임 [S]시드고정',
+  ];
+  lines.forEach((l, i) => txt(l, 14, 314 + i * 19, 11.5, '#c8f7c5', 'left', 600));
+  ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 1;
+  const half = padW() / 2;
+  for (const r of [...new Set(G.balls.map(bR))]) { ctx.strokeStyle = '#00ff88'; ctx.strokeRect(G.px - half - r * 0.6, landYr(r), padW() + r * 1.2, 2); } // 공 크기별 받는 선(BO-054)
+  ctx.strokeStyle = '#ffd23f'; ctx.strokeRect(G.px - (half + CONFIG.ballR * 0.5) * CONFIG.perfectFrac, landY() - 4, 2 * (half + CONFIG.ballR * 0.5) * CONFIG.perfectFrac, 8);
+  ctx.strokeStyle = '#ff4466';
+  for (const b of G.balls) { ctx.beginPath(); ctx.arc(b.x, b.y, bR(b), 0, Math.PI * 2); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(0, CONFIG.floorY); ctx.lineTo(CONFIG.W, CONFIG.floorY); ctx.stroke();
+}
+
+let last = performance.now(), acc = 0;
+// v0.4.2: 한 프레임 처리. 오류가 나도 반복이 멈추지 않게 감싸고, 마지막 오류를 화면에 표시
+let lastErr = '', lastErrAt = 0, lastStepAt = 0;
+function step(now) {
+  lastStepAt = performance.now();
+  let el = (now - last) / 1000; if (now >= last) last = now; // 시간이 거꾸로 오면 무시(BO-056)
+  if (!(el >= 0)) el = 0;
+  if (el > 0.25) el = 0.25;
+  fpsAcc += el; fpsN++; if (fpsAcc >= 0.5) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
+  try {
+    if (!debug.paused || debug.step) {
+      if (debug.step) { if (G) { G.cheated = true; update(CONFIG.dt); } debug.step = false; } // 한 프레임 진행 판은 기록 제외(BO-020)
+      else {
+        acc += el * debug.speed;
+        let n = 0;
+        while (acc >= CONFIG.dt && n < 16) { acc -= CONFIG.dt; n++; if (G) update(CONFIG.dt); } // 먼저 차감 — 오류가 나도 같은 시간을 다시 돌리지 않음(BO-058)
+        if (n >= 16) acc = 0;
+      }
+    }
+    render();
+  } catch (e) {
+    lastErr = String(e && e.message || e); lastErrAt = now; try { console.error('[통통 BOUNCE] 오류', e); } catch (e2) {}
+  }
+  if (lastErr && now - lastErrAt > 3000) lastErr = ''; // 3초 동안 오류가 없으면 표시 지움(BO-057)
+  if (lastErr) { try { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = 'rgba(120,0,0,0.85)'; ctx.fillRect(0, cv.height - 28, cv.width, 28); ctx.fillStyle = '#fff'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('오류: ' + lastErr, 8, cv.height - 14); } catch (e) {} }
+}
+function frame() { requestAnimationFrame(frame); step(performance.now()); } // 두 루프 모두 같은 시계(BO-056)
+// 옆 창 등에서 requestAnimationFrame이 멈추면 타이머로 대신 돌림
+setInterval(() => { if (performance.now() - lastStepAt > 150) step(performance.now()); }, 33);
+requestAnimationFrame(frame);
+try { cv.focus({ preventScroll: true }); } catch (er) {}
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === S.PLAY) debug.paused = true; last = performance.now(); acc = 0; });
+window.addEventListener('blur', () => { input.left = input.right = false; input.pointer = false; });
+
+function pressStart() {
+  audioInit();
+  if (state === S.TITLE) { newGame(); return true; }
+  if (state === S.OVER && overTimer <= 0) { newGame(); return true; }
+  return false;
+}
+window.addEventListener('keydown', e => {
+  const k = e.key;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(k)) e.preventDefault();
+  if (k === 'ArrowLeft') input.left = true;
+  if (k === 'ArrowRight') input.right = true;
+  if ((k === ' ' || k === 'Enter') && !e.repeat) pressStart();
+  if (k === 'd' || k === 'D') debug.on = !debug.on;
+  if ((k === 'p' || k === 'P' || k === 'Escape') && state === S.PLAY && !e.repeat) debug.paused = !debug.paused;
+  if (!debug.on) return;
+  if (k === '1') debug.speed = 0.25; if (k === '2') debug.speed = 1; if (k === '3') debug.speed = 2; if (k === '4') debug.speed = 4;
+  if (k === 'i' || k === 'I') { debug.invincible = !debug.invincible; if (G && debug.invincible) G.cheated = true; }
+  if (k === 'b' || k === 'B') { debug.bot = !debug.bot; if (G && debug.bot) G.cheated = true; }
+  if (k === '.' && debug.paused && !e.repeat) debug.step = true; // 정지 중에만(BO-027)
+  if ((k === 's' || k === 'S') && G) debug.fixedSeed = debug.fixedSeed === null ? G.seed : null;
+  if ((k === 'n' || k === 'N') && G && state === S.PLAY) { const nx = Math.min(G.stage + 1, CONFIG.stages.length - 1); G.time = Math.max(G.time, CONFIG.stages[nx].t); G.cheated = true; }
+  if ((k === 'm' || k === 'M') && G && state === S.PLAY) { spawnBall(40 + rnd() * (CONFIG.W - 80)); G.cheated = true; }
+  if ((k === 'j' || k === 'J') && G && state === S.PLAY) { spawnBall(40 + rnd() * (CONFIG.W - 80), 0, 'heavy'); G.cheated = true; }
+  if ((k === 'c' || k === 'C') && G && state === S.PLAY && !e.repeat && G.clouds.length <= 1) { spawnCloud(); /* 줄지어(2개)가 나와도 최대 3개(BO-105) */ G.cheated = true; } /* 키 반복 무시, 최대 3개(BO-086) */
+  if ((k === 't' || k === 'T') && G && state === S.PLAY && !G.item) { const K = CONFIG.item.kinds.map(q => q[0]); G.dbgItem = ((G.dbgItem || 0) + 1) % K.length; G.item = { kind: K[G.dbgItem], x: clamp(G.px + 60, 40, CONFIG.W - 40), y: 120, spin: 0 }; G.cheated = true; }
+  if ((k === 'l' || k === 'L') && G && state === S.PLAY) { spawnBall(40 + rnd() * (CONFIG.W - 80), 0, 'light'); G.cheated = true; }
+  if ((k === 'f' || k === 'F') && G && state === S.PLAY && G.fever <= 0) { G.feverG = G.feverNeed; settleFever(); G.cheated = true; }
+});
+window.addEventListener('keyup', e => { if (e.key === 'ArrowLeft') input.left = false; if (e.key === 'ArrowRight') input.right = false; });
+function toWorldX(cx) { return (cx - offX) / scale - shakeX; } // 화면 흔들림만큼 보정(BO-025)
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  try { window.focus(); cv.focus({ preventScroll: true }); } catch (er) {} // 누르면 키보드 포커스도 게임으로(v0.4.2)
+  if (e.pointerType === 'mouse' && e.button !== 0) return; // 왼쪽 버튼만(BO-026)
+  if (input.pointer && input.id !== e.pointerId) return;  // 이미 끄는 손가락이 있으면 무시(BO-024)
+  const grab = () => { input.pointer = true; input.id = e.pointerId; input.cx = e.clientX; input.px = toWorldX(e.clientX); try { cv.setPointerCapture(e.pointerId); } catch (er) {} };
+  if (state === S.PLAY && debug.paused) { debug.paused = false; grab(); return; } // 재개하면서 바로 끌기(BO-023)
+  if (pressStart()) { grab(); return; }
+  if (state === S.PLAY) grab();
+});
+cv.addEventListener('pointermove', e => { if (input.pointer && e.pointerId === input.id) { input.cx = e.clientX; input.px = toWorldX(e.clientX); } });
+const endPtr = e => { if (e.pointerId === input.id) { input.pointer = false; input.id = null; } };
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+// 보조 시작 입력: 어떤 이유로 pointerdown이 안 와도 클릭·터치 끝으로 시작(타이틀에서만 — 게임오버 뒤 손을 떼다 다시 시작되는 일 방지)
+window.addEventListener('click', () => { try { cv.focus({ preventScroll: true }); } catch (er) {} if (state === S.TITLE) pressStart(); });
+window.addEventListener('touchend', () => { if (state === S.TITLE) pressStart(); });
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+
+window.__game = {
+  get state() { return state; }, get G() { return G; }, debug, CONFIG,
+  fns: { ballLand, grav, landings, landingSlack, predictX, curGap }, // 테스트용 내부 함수(v0.3)
+  start: () => { newGame(); },
+  run: (sec) => { if (G) G.cheated = true; const n = Math.round(sec / CONFIG.dt); /* 테스트 훅으로 돌린 판은 기록 제외(BO-062) */ for (let i = 0; i < n; i++) { update(CONFIG.dt); if (state === S.OVER) { overTimer = 0; break; } } },
+  restart: () => { if (state === S.OVER) { overTimer = 0; pressStart(); } },
+};
+}
+</script>
+</body>
+</html>
